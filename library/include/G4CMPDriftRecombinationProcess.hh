@@ -10,6 +10,8 @@
 // 20260514  Add line breaks at 80 columns, for readability
 // 20260514  G4CMP-517 -- Support recombination in flight with energy gain
 //	       calculations.
+// 20261130  G4CMP-686 -- Override InitializeParticleChange so energy is not
+//         overwritten
 
 #ifndef G4CMPDriftRecombinationProcess_h
 #define G4CMPDriftRecombinationProcess_h 1
@@ -56,6 +58,11 @@ protected:
 
   // Compute acceleration direction from E-field, accounting for valleys
   G4ThreeVector GetAcceleration(const G4ThreeVector& Efield) const;
+
+  // Initializing ParticleChange and setting up the correct energy and
+  // effective for the charge carrier
+  virtual void InitializeParticleChange(G4int ivalley,
+                                        const G4Track& track) override;
 
 private:
   G4CMPEnergyPartition* partitioner;

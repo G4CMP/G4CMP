@@ -29,7 +29,7 @@ HeterostructurePrimaryGeneratorAction::HeterostructurePrimaryGeneratorAction() {
 
   // default particle kinematics 
   fParticleGun->SetParticleDefinition(G4Geantino::Definition());
-  fParticleGun->SetParticleEnergy(1.e-3*eV);
+  fParticleGun->SetParticleEnergy(0.1*eV);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....

@@ -16,16 +16,20 @@
 // 20260903  G4CMP-517 -- Use new "recombinationScale" to modulate setting
 //	       limits for "free flight" -- DBL_MAX restores old behaviour.
 // 20261030  G4CMP-610 -- Use G4CMPParticleChangeForCharge member
+// 20261130  G4CMP-686 -- Override InitializeParticleChange so energy is not
+//         overwritten
 
 #include "G4CMPDriftRecombinationProcess.hh"
 #include "G4CMPConfigManager.hh"
 #include "G4CMPDriftElectron.hh"
 #include "G4CMPDriftHole.hh"
+#include "G4CMPDriftTrackInfo.hh"
 #include "G4CMPEnergyPartition.hh"
 #include "G4CMPFieldUtils.hh"
 #include "G4CMPLukeEmissionRate.hh"
 #include "G4CMPSecondaryUtils.hh"
 #include "G4CMPSolidUtils.hh"
+#include "G4CMPTrackUtils.hh"
 #include "G4CMPUtils.hh"
 #include "G4LatticePhysical.hh"
 #include "G4RandomDirection.hh"
@@ -62,7 +66,7 @@ G4CMPDriftRecombinationProcess::GetMeanFreePath(const G4Track& aTrack, G4double,
 G4VParticleChange* 
 G4CMPDriftRecombinationProcess::PostStepDoIt(const G4Track& aTrack,
 					     const G4Step& aStep) {
-  InitializeParticleChange(aTrack);
+  G4CMPVDriftProcess::InitializeParticleChange(aTrack);
 
   if (!ReadyToRecombine(aTrack)) {	// Evaluate _after_ Transportation
     return G4VDiscreteProcess::PostStepDoIt(aTrack, aStep);
@@ -255,4 +259,18 @@ GetAcceleration(const G4ThreeVector& Efield) const {
   }
 
   return accel;
+}
+
+void G4CMPDriftRecombinationProcess::InitializeParticleChange(G4int ivalley,
+                           const G4Track& track) {
+  chParticleChange.Initialize(track);
+
+  // NOTE: This passes momentum vector, effective mass gets recomputed
+  chParticleChange.ProposeValley(ivalley);
+  const G4ThreeVector v = track.GetMomentum();
+  chParticleChange.ProposeMomentumDirection(v.unit());
+  if (IsElectron()) {   // Geant4 wants mc^2, not plain mass
+    G4double meff = theLattice->GetElectronEffectiveMass(ivalley,GetLocalDirection(v));
+    chParticleChange.ProposeMass(meff*CLHEP::c_squared);
+  }
 }

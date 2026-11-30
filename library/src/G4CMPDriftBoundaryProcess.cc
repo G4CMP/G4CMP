@@ -247,7 +247,6 @@ DoDiffuseReflection(const G4Track& aTrack, const G4Step& aStep) {
 
   // Rescale direction to match incident momentum
   reflP *= GetGlobalMomentum(aTrack).mag();
-  
   return reflP;
 }
 

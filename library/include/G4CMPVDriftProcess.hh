@@ -62,7 +62,7 @@ protected:
 
   // Initializing ParticleChange and setting up the correct energy and
   // effective for the charge carrier
-  void InitializeParticleChange(G4int ivalley, const G4Track& track);
+  virtual void InitializeParticleChange(G4int ivalley, const G4Track& track);
   void InitializeParticleChange(const G4Track& track);	// Keeps old valley
 
   G4double currentEkin;	// Caching the current track kinetic energy
