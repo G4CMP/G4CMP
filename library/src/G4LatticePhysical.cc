@@ -61,7 +61,7 @@ G4LatticePhysical::G4LatticePhysical()
 // Set lattice orientation (relative to G4VSolid) with Miller indices
 
 G4LatticePhysical::G4LatticePhysical(const G4LatticeLogical* Lat,
-             G4int h, G4int k, G4int l, G4double rot)
+                                     G4int h, G4int k, G4int l, G4double rot)
   : verboseLevel(0), fLattice(Lat), fTemperature(-1.),
     fPolycrystalElasticScatteringMFP(DBL_MAX), fSCDelta0(0.), fSCTcrit(0.),
     fSCTeff(0.), fSCDn(0.), fSCQPLocalTrappingTau(DBL_MAX),
@@ -101,10 +101,10 @@ G4LatticePhysical::G4LatticePhysical(const G4LatticeLogical* Lat,
 
 // Align Miller normal vector (hkl) with +Z axis, and rotation about axis
 void G4LatticePhysical::SetMillerOrientation(G4int h, G4int k, G4int l,
-               G4double rot) {
+                       G4double rot) {
   if (verboseLevel) {
     G4cout << "G4LatticePhysical::SetMillerOrientation(" << h << " "
-     << k << " " << l << ", " << rot/deg << " deg)" << G4endl;
+           << k << " " << l << ", " << rot/deg << " deg)" << G4endl;
   }
 
   hMiller = h;
@@ -131,7 +131,7 @@ void G4LatticePhysical::SetMillerOrientation(G4int h, G4int k, G4int l,
 
 G4double G4LatticePhysical::GetTemperature() const {
   return (fTemperature < 0. ? G4CMPConfigManager::GetTemperature()
-    : fTemperature);
+          : fTemperature);
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -220,8 +220,8 @@ G4double G4LatticePhysical::MapPtoEkin(G4int iv, const G4ThreeVector& p) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) {
     G4cout << " in lattice frame " << tempvec() << G4endl
-     << " returning Ekin " << fLattice->MapPtoEkin(iv, tempvec())
-     << G4endl;
+           << " returning Ekin " << fLattice->MapPtoEkin(iv, tempvec())
+           << G4endl;
   }
 #endif
 
@@ -238,8 +238,8 @@ G4double G4LatticePhysical::MapV_elToEkin(G4int iv, const G4ThreeVector& v) cons
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) {
     G4cout << " in lattice frame " << tempvec() << G4endl
-     << " returning Ekin " << fLattice->MapV_elToEkin(iv, tempvec())
-     << G4endl;
+           << " returning Ekin " << fLattice->MapV_elToEkin(iv, tempvec())
+           << G4endl;
   }
 #endif
 
@@ -255,7 +255,7 @@ G4LatticePhysical::MapPtoV_el(G4int ivalley, const G4ThreeVector& p_e) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapPtoV_el " << ivalley << " " << p_e
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=p_e);
@@ -276,7 +276,7 @@ G4LatticePhysical::MapV_elToP(G4int ivalley, const G4ThreeVector& v_e) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapV_elToP " << ivalley << " " << v_e
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=v_e);
@@ -297,7 +297,7 @@ G4LatticePhysical::MapPToP_Q(G4int ivalley, const G4ThreeVector& P) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapPToP_Q " << ivalley << " " << P
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=P);
@@ -318,7 +318,7 @@ G4LatticePhysical::MapP_QToP(G4int ivalley, const G4ThreeVector& P_Q) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapP_QToP " << ivalley << " " << P_Q
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=P_Q);
@@ -339,7 +339,7 @@ G4LatticePhysical::MapV_elToK(G4int ivalley, const G4ThreeVector& v_e) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapV_elToK " << ivalley << " " << v_e
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=v_e);
@@ -360,7 +360,7 @@ G4LatticePhysical::MapPtoK(G4int ivalley, const G4ThreeVector& p_e) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapPtoK " << ivalley << " " << p_e
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=p_e);
@@ -381,7 +381,7 @@ G4LatticePhysical::MapKtoP(G4int ivalley, const G4ThreeVector& k) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::MapKtoP " << ivalley << " " << k
-     << G4endl;
+           << G4endl;
 #endif
 
   RotateToLattice(tempvec()=k);
@@ -403,7 +403,7 @@ G4LatticePhysical::GetElectronEffectiveMass(G4int iv,
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::GetElectronEffectiveMass " << iv
-     << " " << p << G4endl;
+           << " " << p << G4endl;
 #endif
 
   RotateToLattice(tempvec()=p);
@@ -419,7 +419,7 @@ G4LatticePhysical::RotateToValley(G4int iv, const G4ThreeVector& v) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::RotateToValley " << iv
-     << " " << v << G4endl;
+           << " " << v << G4endl;
 #endif
 
     RotateToLattice(tempvec()=v);
@@ -435,7 +435,7 @@ G4LatticePhysical::RotateFromValley(G4int iv, const G4ThreeVector& v) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::RotateFromValley " << iv
-     << " " << v << G4endl;
+           << " " << v << G4endl;
 #endif
 
   tempvec() = fLattice->RotateFromValley(iv, v);
@@ -447,7 +447,7 @@ EllipsoidalToSphericalTranformation(G4int iv, const G4ThreeVector& v) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::EllipsoidalToSphericalTranformation " << iv
-     << " " << v << G4endl;
+           << " " << v << G4endl;
 #endif
 
   RotateToLattice(tempvec()=v);
@@ -466,7 +466,7 @@ SphericalToEllipsoidalTranformation(G4int iv, const G4ThreeVector& v) const {
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1)
     G4cout << "G4LatticePhysical::SphericalToEllipsoidalTranformation " << iv
-    << " " << v << G4endl;
+           << " " << v << G4endl;
 #endif
 
   tempvec() = fLattice->SphericalToEllipsoidalTranformation(iv, v);

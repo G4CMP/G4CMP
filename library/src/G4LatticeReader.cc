@@ -499,7 +499,7 @@ G4double G4LatticeReader::ProcessUnits(const G4String& unitcat) {
 }
 
 G4double G4LatticeReader::ProcessUnits(const G4String& unit,
-               const G4String& unitcat) {
+                                       const G4String& unitcat) {
   if (verboseLevel>1)
     G4cout << " ProcessUnits " << unit << " " << unitcat << G4endl;
 
@@ -517,9 +517,9 @@ G4double G4LatticeReader::ProcessUnits(const G4String& unit,
   if (fUnitCat.empty() || !G4StrUtil::contains(unitcat,fUnitCat)) {
     G4ExceptionDescription msg;
     msg << "Expected " << unitcat << " units, got " << fUnitName << " ("
-  << fUnitCat << ")";
+        << fUnitCat << ")";
     G4Exception("G4LatticeReader::ProcessUnits", "Lattice003",
-    FatalException, msg);
+      FatalException, msg);
     return 0.;
   }
 

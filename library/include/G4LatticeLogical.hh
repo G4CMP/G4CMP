@@ -124,7 +124,7 @@ public:
 
   // Configure crystal symmetry group and lattice spacing/angles
   void SetCrystal(G4CMPCrystalGroup::Bravais group, G4double a, G4double b,
-      G4double c, G4double alpha, G4double beta, G4double gamma);
+                  G4double c, G4double alpha, G4double beta, G4double gamma);
 
   // Get specified basis vector (returns null if invalid index)
   const G4ThreeVector& GetBasis(G4int i) const {
@@ -156,7 +156,7 @@ public:
 
   // Parameters for phonon production and propagation
   void SetDynamicalConstants(G4double Beta, G4double Gamma,
-           G4double Lambda, G4double Mu) {
+                             G4double Lambda, G4double Mu) {
     fBeta=Beta; fGamma=Gamma; fLambda=Lambda; fMu=Mu;
   }
 
@@ -249,7 +249,7 @@ public:
 
   // Print out list of values, scaled by unit
   void DumpList(std::ostream& os, const std::vector<G4double>& vlist,
-    const G4String& unit) const;
+                const G4String& unit) const;
 
   // Parameters for electron intervalley scattering (Edelweiss, Linear, matrix)
   void SetIVModel(const G4String& v) { fIVModel = v; }
@@ -277,12 +277,12 @@ public:
     fElectronAffinity = eaff;
   }
   void SetElectronAffinity(const G4ThreeVector& miller_indices,
-                              const G4double& eaff);
+                           const G4double& eaff);
   void SetWorkFunction(const std::map<G4ThreeVector, G4double>& phi) {
     fWorkFunction = phi;
   }
   void SetWorkFunction(const G4ThreeVector& miller_indices,
-                              const G4double& phi);
+                       const G4double& phi);
 
   const G4String& GetIVModel() const { return fIVModel; }
 
@@ -323,7 +323,7 @@ private:
 
   // Get theta, phi bins and offsets for interpolation
   G4bool FindLookupBins(const G4ThreeVector& k, G4int& iTheta, G4int& iPhi,
-      G4double& dTheta, G4double& dPhi) const;
+                        G4double& dTheta, G4double& dPhi) const;
 
   // Use lookup table to get group velocity for phonons
   G4ThreeVector LookupKtoVg(G4int mode, const G4ThreeVector& k) const;

@@ -118,15 +118,6 @@ void G4CMPVDriftProcess::FillParticleChange(G4LatticePhysical* lattice,
     pre_energy = sqrt(p.mag2() + massc2*massc2) - massc2;
   }
   energy = pre_energy + delta_e;
-  if (energy < 0.) {
-    // we should never get here!
-    G4ExceptionDescription msg;
-    msg << "Track energy in prior lattice did not exceed the new lattice's ";
-    msg << "conduction band energy. Setting track energy to 0.";
-    G4Exception("G4CMPVDriftProcess::FillParticleChange", "DriftProcess000",
-    JustWarning, msg);
-    energy = 0.;
-  }
   const G4ThreeVector new_p = lattice->MapEkintoP(ivalley, p.unit(), energy);
   FillParticleChange(ivalley, energy, new_p);
 }
@@ -157,15 +148,6 @@ void G4CMPVDriftProcess::FillParticleChange(G4LatticePhysical* lattice,
     pre_energy = sqrt(p.mag2() + massc2*massc2) - massc2;
   }
   energy = pre_energy + delta_e;
-  if (energy < 0.) {
-    // we should never get here!
-    G4ExceptionDescription msg;
-    msg << "Track energy in prior lattice did not exceed the new lattice's ";
-    msg << "conduction band energy. Setting track energy to 0.";
-    G4Exception("G4CMPVDriftProcess::FillParticleChange", "DriftProcess000",
-    JustWarning, msg);
-    energy = 0.;
-  }
   const G4ThreeVector new_p = lattice->MapEkintoP(ivalley, p.unit(), energy);
   chParticleChange.ProposeLattice(lattice);
   chParticleChange.ProposeValley(ivalley);

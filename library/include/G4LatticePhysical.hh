@@ -60,7 +60,7 @@ public:
 
   // Miller orientation aligns lattice normal (hkl) with geometry +Z
   G4LatticePhysical(const G4LatticeLogical* Lat,
-        G4int h=0, G4int k=0, G4int l=0, G4double rot=0.);
+                    G4int h=0, G4int k=0, G4int l=0, G4double rot=0.);
 
 
   // Miller orientation aligns lattice normal (hkl) with geometry +Z
@@ -73,7 +73,6 @@ public:
                     G4double scQPLocalTrappingTau,
                     G4double scQPDiffusionStepTau=DBL_MAX,
                     G4int h=0, G4int k=0, G4int l=0, G4double rot=0.);
-
 
   void SetVerboseLevel(G4int vb) const {
     verboseLevel = vb;
