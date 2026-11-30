@@ -17,6 +17,9 @@ Debye 2 THz   # Can also use temperature or energy
 bandgap 0.74 eV
 pairEnergy 2.96 eV
 fanoFactor 0.1057
+# band offset parameters
+eaffinity 1 1 1 4.13 eV # Milnes & Feucht 1972
+workFunction 1 1 1 4.80 eV # Gobeli & Allen 1964
 vsound 5324.2077 m/s  # Longitudinal sound speed
 vtrans 3258.7879 m/s  # Transverse sound speed
 #hole and electron masses taken from Robert's thesis
@@ -39,6 +42,3 @@ ivModel Quadratic
 ivQuadRate 6.72e-2 Hz # From Edelweiss Collaboration
 ivQuadField 217 V/m # From Edelweiss Collaboration
 ivQuadPower 3.24  # Rate = sqrt((E^2-QuadField^2)^ivPower)
-# band offset
-eaffinity 1 1 1 4.13 eV # Milnes & Feucht 1972
-workFunction 1 1 1 4.80 eV # Gobeli & Allen 1964

@@ -15,8 +15,9 @@ LDOS  0.078
 STDOS 0.584
 FTDOS 0.337
 Debye 6.56 THz    #
+# band offset parameters
+# to be implemented when bandgap and pairEnergy are added (G4CMP-433)
+# eaffinity 1 1 0 4.07 eV # Bhattacharya 1997
+# workFunction 1 1 0 4.71 eV # Liu et al 2007
 vsound 5130.0 m/s   # Longitudinal sound speed DOI:10.1088/0953-8984/10/14/009
 vtrans 3020.0 m/s   # Transverse sound speed
-# band offset
-eaffinity 1 1 0 4.07 eV # Bhattacharya 1997
-workFunction 1 1 0 4.71 eV # Liu et al 2007

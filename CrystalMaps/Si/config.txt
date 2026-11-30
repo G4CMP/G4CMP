@@ -17,6 +17,11 @@ Debye 15 THz    # Can also use temperature or energy
 bandgap 1.17 eV
 pairEnergy 3.81 eV
 fanoFactor 0.15
+# band offset parameters
+eaffinity 1 1 1 4.05 eV # Bhattacharya 1997
+workFunction 1 1 1 4.77 eV # Dillon & Farnsworth 1958
+workFunction 1 1 0 4.89 eV # Dillon & Farnsworth 1958
+workFunction 0 0 1 4.92 eV # Dillon & Farnsworth 1958
 vsound 9000 m/s   # Longitudinal sound speed
 vtrans 5400 m/s   # Transverse sound speed
 #hole and electron masses taken from Robert's thesis
@@ -41,8 +46,3 @@ ivLinPower  4.0   # Rate = ivLinRate0 + ivLinRate1 * E^ivLinPower
 ivQuadRate  3.5e-20 Hz  # Fitted to Stanford test devices
 ivQuadField 3395 V/m  # Fitted to Stanford test divices
 ivQuadPower 7.47  # Rate = sqrt((E^2-QuadField^2)^ivPower)
-# band offset
-eaffinity 1 1 1 4.05 eV # Bhattacharya 1997
-workFunction 1 1 1 4.77 eV # Dillon & Farnsworth 1958
-workFunction 1 1 0 4.89 eV # Dillon & Farnsworth 1958
-workFunction 0 0 1 4.92 eV # Dillon & Farnsworth 1958
