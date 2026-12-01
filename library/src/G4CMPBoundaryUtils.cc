@@ -40,6 +40,8 @@
 // 20260111  G4CMP-567 -- Use geometric tolerance prescribed by G4VSolid
 // 20260112  G4CMP-567 -- Fix G4Exception numbering and function names.
 // 20260121  G4CMP-567 -- Ensure that MaxReflections() handles max<=0 case
+// 20261130  G4CMP-698 -- Only check for max reflections if particle is
+//         reflected
 
 #include "G4CMPBoundaryUtils.hh"
 #include "G4CMPConfigManager.hh"
@@ -823,13 +825,16 @@ G4CMPBoundaryUtils::ApplyBoundaryAction(const G4Track& aTrack,
   } else if (AbsorbTrack(aTrack, aStep)) {    
     if (buVerboseLevel>2) G4cout << "BU::Apply: Absorption" << G4endl;
     DoAbsorption(aTrack, aStep, aParticleChange);
-  } else if (MaximumReflections(aTrack)) {
-    if (buVerboseLevel>2) G4cout << "BU::Apply: maxRef" << G4endl;
-    DoFinalReflection(aTrack, aStep, aParticleChange);
   } else if (ReflectTrack(aTrack, aStep)) {
-    if (buVerboseLevel>2) G4cout << "BU::Apply: Reflection" << G4endl;
-    IncrementReflectionCount(aTrack);
-    DoReflection(aTrack, aStep, aParticleChange);
+    if (MaximumReflections(aTrack)) {
+      if (buVerboseLevel>2) G4cout << "BU::Apply: maxRef" << G4endl;
+      DoFinalReflection(aTrack, aStep, aParticleChange);
+    }
+    else {
+      if (buVerboseLevel>2) G4cout << "BU::Apply: Reflection" << G4endl;
+      IncrementReflectionCount(aTrack);
+      DoReflection(aTrack, aStep, aParticleChange);
+    }
   } else {
     if (buVerboseLevel>2) G4cout << "BU::Apply: Transmission" << G4endl;
     DoTransmission(aTrack, aStep, aParticleChange);
