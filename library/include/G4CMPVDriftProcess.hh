@@ -39,8 +39,8 @@ public:
   // Overload base version to set a minimum step size, avoiding "stuck" tracks
   virtual G4double
   PostStepGetPhysicalInteractionLength(const G4Track& track,
-				                                G4double previousStepSize,
-				                                G4ForceCondition* condition);
+				                               G4double previousStepSize,
+				                               G4ForceCondition* condition);
 
 protected:
   // Fill ParticleChange energy and mass for charge carrier of given momentum
