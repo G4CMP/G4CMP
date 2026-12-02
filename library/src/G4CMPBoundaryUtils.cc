@@ -40,6 +40,7 @@
 // 20260111  G4CMP-567 -- Use geometric tolerance prescribed by G4VSolid
 // 20260112  G4CMP-567 -- Fix G4Exception numbering and function names.
 // 20260121  G4CMP-567 -- Ensure that MaxReflections() handles max<=0 case
+// 20261202  G4CMP-699 -- Handle non-turnaround zero step length corner case
 
 #include "G4CMPBoundaryUtils.hh"
 #include "G4CMPConfigManager.hh"
@@ -268,7 +269,12 @@ G4bool G4CMPBoundaryUtils::GetBoundingVolumes(const G4Step& aStep) {
                  << aStep.GetStepLength()*1.0e9
                  << " (mult x 1e9), is below step length tolerance." << G4endl;
         }
-        return false;
+        // There are some newly introduced processes that are capable of
+        // setting the step length to zero without being "turnaround" steps.
+        // These cases can be identified by the fact that volLattice will
+        // only exist for "real" turnaround steps.
+        if (volLattice) return false;
+        else return true;
       }
       //Otherwise, the track is actually moving through a volume before it
       //hits this surface, and it needs to run the logic to see if it reflects,
