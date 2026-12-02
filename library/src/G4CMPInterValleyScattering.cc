@@ -29,6 +29,7 @@
 // 20240823  Allow ConfigManager IVRateModel setting to override config.txt
 // 20251116  M. Kelsey -- Replace G4String functions with G4StrUtil, for G4 v11
 // 20261030  G4CMP-610 -- Use G4CMPParticleChangeForCharge member
+// 20261202  G4CMP-686 -- Updating rate model when transmission occurs
 
 #include "G4CMPInterValleyScattering.hh"
 #include "G4CMPConfigManager.hh"
