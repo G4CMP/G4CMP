@@ -104,8 +104,18 @@ G4double G4CMPInterValleyScattering::GetMeanFreePath(const G4Track& track,
 						     G4ForceCondition* cond) {
   // If user set a model in ConfigManager, use that
   G4String userModel = G4CMPConfigManager::GetIVRateModel();
-  if (!userModel.empty()) UseRateModel(userModel);
-  else UseRateModel(theLattice->GetIVModel());	// Use current material's rate
+  const G4LatticePhysical* newLattice = G4CMP::GetTrackInfo<G4CMPVTrackInfo>(track)->Lattice();
+  if (!userModel.empty()) {
+    UseRateModel(userModel);
+  }
+  else {
+    if (theLattice != newLattice) {
+      UseRateModel(newLattice->GetIVModel()); // Use new material's rate
+    }
+    else {
+      UseRateModel(theLattice->GetIVModel());	// Use current material's rate
+    }
+  }
 
   return G4CMPVProcess::GetMeanFreePath(track, prevStep, cond);
 }
