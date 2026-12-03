@@ -6,8 +6,8 @@ Releases are tagged on the 'master' branch as "g4cmp-Vxx-yy-zz".
 Features and bug fixes are tagged on the 'develop' branch using the JIRA
 ticket identifier, "G4CMP-nnn", or using the GitHub pull request, "PR-nn".
 
-2026-07-21  G4CMP-624 : Compute and store initial-state wavevectors for charges.
-2026-07-21  G4CMP-621 : Move wavevector from PhononTrackInfo to base VTrackInfo.
+2026-07-21  G4CMP-624 : Need initial charge wavevectors stored in TrackInfo
+2026-07-21  G4CMP-621 : Include wave vector in G4CMPDriftTrackInfo
 
 2026-11-20  g4cmp-V10-07-01  Solve x2 CPU slowdown, compiler warnings.
 2026-11-20  G4CMP-655 : Address G4CMP runtime deficiencies (sys time).
@@ -49,7 +49,6 @@ ticket identifier, "G4CMP-nnn", or using the GitHub pull request, "PR-nn".
 2026-08-08  G4CMP-653 : Apply Lindhard yield to steps within HitMerging.
 2026-07-27  G4CMP-650 : Add missing file to library/CMakeLists.txt header list
 2026-07-21  G4CMP-649 : Protect against missing touchable in SurfaceClearance.
->>>>>>> develop
 2026-07-07  G4CMP-641 : Update PhysicsModelCatalog usage for G4 11.4.2.
 
 2026-06-19  g4cmp-V10-04-01  Fixes and sanity checks for partial charge params.

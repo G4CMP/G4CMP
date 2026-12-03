@@ -21,14 +21,8 @@
 //G4Allocator<G4CMPDriftTrackInfo> G4CMPDriftTrackInfoAllocator;
 
 G4CMPDriftTrackInfo::G4CMPDriftTrackInfo(const G4LatticePhysical* lat,
-                                         G4int valIdx) :
-                                         G4CMPVTrackInfo(lat) {
-  SetValleyIndex(valIdx);
-}
-
-G4CMPDriftTrackInfo::G4CMPDriftTrackInfo(const G4LatticePhysical* lat,
-                                         const G4ThreeVector& theK,
-                                         G4int valIdx) :
+                                         G4int valIdx,
+                                         const G4ThreeVector& theK) :
                                          G4CMPVTrackInfo(lat, theK) {
   SetValleyIndex(valIdx);
 }

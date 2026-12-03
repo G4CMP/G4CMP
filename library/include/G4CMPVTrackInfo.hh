@@ -26,8 +26,8 @@ class G4LatticePhysical;
 class G4CMPVTrackInfo: public G4VAuxiliaryTrackInformation {
 public:
   G4CMPVTrackInfo() = delete;
-  G4CMPVTrackInfo(const G4LatticePhysical* lat);
-  G4CMPVTrackInfo(const G4LatticePhysical* lat, const G4ThreeVector& theK);
+  G4CMPVTrackInfo(const G4LatticePhysical* lat,
+                  const G4ThreeVector& theK = G4ThreeVector(0, 0, 0));
 
   size_t ReflectionCount() const { return reflCount; }
   void IncrementReflectionCount() { ++reflCount; }

@@ -18,9 +18,6 @@
 #include "G4SystemOfUnits.hh"
 
 
-G4CMPVTrackInfo::G4CMPVTrackInfo(const G4LatticePhysical* lat) :
-  G4VAuxiliaryTrackInformation(), lattice(lat), waveVec(0,0,0) {}
-
 G4CMPVTrackInfo::G4CMPVTrackInfo(const G4LatticePhysical* lat,
 				 const G4ThreeVector& theK) :
   G4VAuxiliaryTrackInformation(), lattice(lat), waveVec(theK) {}
