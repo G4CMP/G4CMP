@@ -28,7 +28,7 @@ extern G4Allocator<G4CMPDriftTrackInfo> G4CMPDriftTrackInfoAllocator;
 class G4CMPDriftTrackInfo: public G4CMPVTrackInfo {
 public:
   G4CMPDriftTrackInfo() = delete;
-  G4CMPDriftTrackInfo(const G4LatticePhysical* lat, G4int valIdx);
+  G4CMPDriftTrackInfo(const G4LatticePhysical* lat, G4int valIdx, const G4ThreeVector& theK = G4ThreeVector(0, 0, 0));
 
 /*
   void *operator new(size_t) noexcept {
@@ -44,7 +44,7 @@ public:
 
   virtual void Print() const override;
 
-private:
+protected:
   G4int valleyIdx;
 };
 

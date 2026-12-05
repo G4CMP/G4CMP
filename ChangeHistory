@@ -6,6 +6,10 @@ Releases are tagged on the 'master' branch as "g4cmp-Vxx-yy-zz".
 Features and bug fixes are tagged on the 'develop' branch using the JIRA
 ticket identifier, "G4CMP-nnn", or using the GitHub pull request, "PR-nn".
 
+2026-12-04  G4CMP-610 : Implement G4CMPParticleChangeForCharge
+2026-07-21  G4CMP-624 : Need initial charge wavevectors stored in TrackInfo
+2026-07-21  G4CMP-621 : Include wave vector in G4CMPDriftTrackInfo
+
 2026-11-20  g4cmp-V10-07-01  Solve x2 CPU slowdown, compiler warnings.
 2026-11-20  G4CMP-655 : Address G4CMP runtime deficiencies (sys time).
 2026-11-20  G4CMP-688 : Add compile options to cmake.

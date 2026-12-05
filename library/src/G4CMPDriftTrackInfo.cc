@@ -21,15 +21,16 @@
 //G4Allocator<G4CMPDriftTrackInfo> G4CMPDriftTrackInfoAllocator;
 
 G4CMPDriftTrackInfo::G4CMPDriftTrackInfo(const G4LatticePhysical* lat,
-                                         G4int valIdx) :
-                                         G4CMPVTrackInfo(lat) {
+                                         G4int valIdx,
+                                         const G4ThreeVector& theK) :
+                                         G4CMPVTrackInfo(lat, theK) {
   SetValleyIndex(valIdx);
 }
 
 void G4CMPDriftTrackInfo::SetValleyIndex(G4int valIdx) {
   // -1 is a valid value, and be careful comparing signed/unsigned.
-  if (valIdx < -1 || valIdx >= (G4int)Lattice()->NumberOfValleys()) {
-    G4Exception("G4CMPDriftTrackInfo: Constructor", "DrfitTrackInfo001",
+  if (valIdx < -1 || valIdx >= (G4int)lattice->NumberOfValleys()) {
+    G4Exception("G4CMPDriftTrackInfo: Constructor", "DriftTrackInfo001",
                 EventMustBeAborted,
                 "valley index parameter is out of bounds for the lattice");
     valIdx = -1;
@@ -39,5 +40,6 @@ void G4CMPDriftTrackInfo::SetValleyIndex(G4int valIdx) {
 }
 
 void G4CMPDriftTrackInfo::Print() const {
-//TODO
+  G4CMPVTrackInfo::Print();
+  G4cout << "  valley " << valleyIdx << G4endl;
 }
