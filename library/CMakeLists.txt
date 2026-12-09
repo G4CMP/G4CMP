@@ -245,6 +245,7 @@ set(library_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPQPLocalTrappingRate.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPQPDiffusionTimeStepperProcess.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPQPDiffusionTimeStepperRate.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/G4CMPVKaplanQP.cc
     )
  
 set(library_HEADERS
@@ -359,6 +360,8 @@ set(library_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPQPLocalTrappingRate.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPQPDiffusionTimeStepperProcess.hh
     ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPQPDiffusionTimeStepperRate.hh
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPVKaplanQP.hh
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/G4CMPParticleChangeForQPDiffusion.icc
     )
 
 set(config_FILES
@@ -392,6 +395,10 @@ if(Geant4_builtin_clhep_FOUND)
 endif()
 
 target_compile_definitions(G4cmp PUBLIC ${LibDefs})
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  target_compile_options(G4cmp PUBLIC -Wall -Wshadow)
+endif()
 
 if(G4CMP_USE_SANITIZER)
     target_compile_options(G4cmp INTERFACE ${G4CMP_FLAGS_SANITIZE})

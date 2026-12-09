@@ -18,6 +18,7 @@
 //		to specified direction.
 // 20250905  G4CMP-500 -- Added a function to make nicer robust 2D vectors
 // 20260111  G4CMP-567 -- Use geometric tolerance prescribed by G4VSolid
+// 20260721  G4CMP-649 -- Protect against missing touchable in SurfaceClearance.
 
 #include "G4CMPGeometryUtils.hh"
 #include "G4CMPConfigManager.hh"
@@ -1049,6 +1050,14 @@ G4VTouchable* G4CMP::CreateTouchableAtPoint(const G4ThreeVector& pos) {
 
 G4ThreeVector G4CMP::ApplySurfaceClearance(const G4VTouchable* touch,
 					   G4ThreeVector pos) {
+  if (!touch) {
+    G4ExceptionDescription msg;
+    msg << "Missing touchable: not supplied for position " << pos;
+    G4Exception("G4CMP::ApplySurfaceClearance", "Geometry011",
+		EventMustBeAborted, msg);
+    return pos;
+  }
+
   // Clearance is the minimum distance where a position is guaranteed Inside
   const G4double clearance = G4CMPConfigManager::GetSurfaceClearance();
 
@@ -1061,7 +1070,7 @@ G4ThreeVector G4CMP::ApplySurfaceClearance(const G4VTouchable* touch,
     if (!lat) {
       G4ExceptionDescription msg;
       msg << "Position " << pos << " not associated with valid volume.";
-      G4Exception("G4CMP::CreateSecondary", "Secondary008",
+      G4Exception("G4CMP::ApplySurfaceClearance", "Geometry012",
 		  EventMustBeAborted, msg);
       return pos;
     }
@@ -1077,16 +1086,25 @@ G4ThreeVector G4CMP::ApplySurfaceClearance(const G4VTouchable* touch,
     G4cout << "G4CMP::ApplySurfaceClearance local pos " << pos << G4endl;
   }
 
-  while (solid->Inside(pos) != kInside ||
-	 solid->DistanceToOut(pos,norm) < clearance) {
+  G4double near_surf_dist = solid->DistanceToOut(pos, norm);
+  G4double vol_thickness = near_surf_dist + solid->DistanceToOut(pos, -norm);
+  if (vol_thickness < clearance * 4.) {
+    pos -= norm*vol_thickness/2.;
+    RotateToGlobalPosition(touch, pos);
+    return pos;
+  }
+  while (solid->Inside(pos) != kInside || near_surf_dist < clearance) {
     if (G4CMPConfigManager::GetVerboseLevel()>2) {
-      G4cout << " local pos not inside or too close to surface. " << G4endl
+      G4String position[3] = { "outside", "surface", "inside" };
+      G4cout << " local pos not inside or too close to surface ("
+       << position[solid->Inside(pos)] << ")" << G4endl
 	     << " Shifting by " << clearance << " along " << -norm
 	     << " to " << pos-norm*clearance << G4endl;
     }
 
     pos -= norm*clearance;
     norm = solid->SurfaceNormal(pos);	// Nearest surface may change
+    near_surf_dist = solid->DistanceToOut(pos, norm);
   }
 
   RotateToGlobalPosition(touch, pos);
