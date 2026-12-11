@@ -47,7 +47,9 @@
 //		lattice verbosity, which causes a data race.
 // 20250508  G4CMP-480 -- Pass global phonon wavevector to CreatePhonon.
 // 20260212  G4CMP-581 -- Check for valid secondary, use Edep if null.
+// 20260520  Make Luke scattering PostStepDoIt non-parabolic.
 // 20260608  Fix debug-file FatalException message copied from LatticeReader
+
 
 #include "G4CMPLukeScattering.hh"
 #include "G4CMPConfigManager.hh"
@@ -138,17 +140,26 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
   G4ThreeVector ktrk(0.);
   G4double mass = 0.;
   G4double Etrk = 0.;
+  G4double vsound = 0.;
+  G4double kSound = 0.;
   if (IsElectron()) {
     ktrk = lat->MapPtoK(iValley, ptrk);
     // Turning wavevector to spherical frame where electrons act like holes
     // as the mass is isotropic
     ktrk = lat->EllipsoidalToSphericalTranformation(iValley, ktrk);
-    mass = lat->GetElectronMass();
+    // Mass expression comes from our approximation q = sqrt(md/mc) q*
+    mass = sqrt(theLattice->GetElectronMass()*theLattice->GetElectronDOSMass());
+    vsound = theLattice->GetAverageSoundSpeed();
     Etrk = lat->MapPtoEkin(iValley, ptrk);
+    kSound = vsound*mass/hbar_Planck*theLattice->GetNonParabolicity(Etrk);
   } else if (IsHole()) {
     ktrk = GetLocalWaveVector(aTrack);
     mass = lat->GetHoleMass();
     Etrk = GetKineticEnergy(aTrack);
+    vsound = theLattice->GetSoundSpeed();
+    G4double gammaSound = 1/sqrt(1.-vsound*vsound/c_squared);
+    kSound = gammaSound * vsound * mass / hbar_Planck;
+
   } else {
     G4Exception("G4CMPLukeScattering::PostStepDoIt", "Luke002",
                 EventMustBeAborted, "Unknown charge carrier");
@@ -157,8 +168,6 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
 
   G4ThreeVector kdir = ktrk.unit();
   G4double kmag = ktrk.mag();
-  G4double gammaSound = 1/sqrt(1.-lat->GetSoundSpeed()*lat->GetSoundSpeed()/c_squared);
-  G4double kSound = gammaSound * lat->GetSoundSpeed() * mass / hbar_Planck;
 
   // Sanity check: this should have been done in MFP already
   if (kmag <= kSound) return &aParticleChange;
@@ -200,9 +209,14 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
   G4bool goodThrow = false;
   G4int iThrow = 0;
   while (!goodThrow && iThrow++ < maxThrows) {
-    theta_phonon = MakePhononTheta(kmag, kSound);
+    theta_phonon = MakePhononThetaLuke(kmag, kSound);
     phi_phonon   = G4UniformRand()*twopi;
     q = 2*(kmag*cos(theta_phonon)-kSound);
+
+    if (IsElectron()) {
+      G4double alpham = theLattice->GetAlpha()*theLattice->GetElectronDOSMass();
+      q /=1-2*alpham*vsound*vsound;
+    }
 
     if (verboseLevel > 1) {
       G4cout << " theta_phonon = " << theta_phonon
@@ -234,17 +248,30 @@ G4VParticleChange* G4CMPLukeScattering::PostStepDoIt(const G4Track& aTrack,
     
     // Get recoil wavevector (in HV frame), convert to new local momentum
     k_recoil = ktrk - qvec;
+      
+    if (IsElectron()) {
+      qvec = lat->SphericalToEllipsoidalTranformation(iValley, qvec);
+    }
+      
     qmag = qvec.mag();
-    Ephonon = MakePhononEnergy(qmag);
+    Ephonon = MakePhononEnergy(qmag, vsound);
     // Make sure energy is conserved
     Erecoil = Etrk - Ephonon;
+
+    // Sanity check for phonon production: can't exceed charge's energy
+    if (Erecoil <= 0)  {
+      if (verboseLevel) {
+	G4cerr << GetProcessName() << " TRY AGAIN: Ephonon "
+	       << Ephonon/eV << " eV exceeds " << trkName << " energy "
+	       << Etrk/eV << " eV" << G4endl;
+      }
+
+      continue;			// Try again
+    }
 
     if (IsHole()) {
       precoil = k_recoil * hbarc;
     } else {
-      // Rotating phonon wavevector out of valley frame into solid frame
-      qvec = lat->SphericalToEllipsoidalTranformation(iValley, qvec);
-      qvec = qmag * qvec.unit();
       // First transform the recoil wavevector back to the ellipsoidal frame
       precoil = lat->SphericalToEllipsoidalTranformation(iValley, k_recoil);
       // Then transform the recoil wavevector to transport momentum

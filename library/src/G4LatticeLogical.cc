@@ -58,12 +58,17 @@
 // 20231017  E. Michaud -- Add 'AddValley(const G4ThreeVector&)'
 // 20240426  S. Zatschler -- Add explicit fallthrough statements to switch cases
 // 20240510  E. Michhaud -- Add function to compute L0 from other parameters
+// 20240830  E. Michaud -- Fix math error in MapV_elToP
+// 20250424  Add ConverteVcmToeV to convert IV deformation potential units
 // 20250904  R. Linehan -- Linking Tcrit to Delta0 for superconductors
 // 20250905  G4CMP-500 -- Removing non-fundamental superconductor parameters
+// 20260318  G4CMP-495  -- Make Map functions non parabolic
 // 20260617  G4CMP-633 -- Cross-check that sufficient charge parameters are set
 // 20260618  G4CMP-637 -- Move calculation of L0 from acDeform out of Manager.
 // 20260618  E. Michaud -- If ValleyDir 0 0 0, then AddValley Identity Matrix
+// 20260629  G4CMP-638 -- Update CheckIVConsistency() : missing or invalid parameters.
 // 20260810  G4CMP-654 -- Avoid FatalException error if no charge transport.
+
 
 #include "G4LatticeLogical.hh"
 #include "G4CMPPhononKinematics.hh"	// **** THIS BREAKS G4 PORTING ****
@@ -75,6 +80,7 @@
 #include "G4PhysicalConstants.hh"
 #include <cmath>
 #include <fstream>
+#include <set>
 
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -86,7 +92,7 @@ G4LatticeLogical::G4LatticeLogical(const G4String& name)
     fA(0), fB(0), fLDOS(0), fSTDOS(0), fFTDOS(0), fTTFrac(0), 
     fBeta(0), fGamma(0), fLambda(0), fMu(0), fDebye(0),
     fSC_Tau0_qp(DBL_MAX), fSC_Tau0_ph(DBL_MAX),
-    fVSound(0.), fVTrans(0.), fL0_e(0.), fL0_h(0.), 
+    fVSound(0.), fVTrans(0.), fVSoundAverage(0.), fL0_e(0.), fL0_h(0.), 
     mElectron(electron_mass_c2/c_squared),
     fHoleMass(mElectron), fElectronMass(mElectron), fElectronMDOS(mElectron),
     fBandGap(0.), fPairEnergy(0.), fFanoFactor(1.),
@@ -146,6 +152,7 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fVTrans = rhs.fVTrans;
   fL0_e = rhs.fL0_e;
   fL0_h = rhs.fL0_h;
+  fLukeRateScale_e = rhs.fLukeRateScale_e;
   fHoleMass = rhs.fHoleMass;
   fElectronMass = rhs.fElectronMass;
   fElectronMDOS = rhs.fElectronMDOS;
@@ -164,6 +171,10 @@ G4LatticeLogical& G4LatticeLogical::operator=(const G4LatticeLogical& rhs) {
   fAcDeform_h = rhs.fAcDeform_h;
   fIVDeform = rhs.fIVDeform;
   fIVEnergy = rhs.fIVEnergy;
+  fIVNValleys = rhs.fIVNValleys;
+  fIVOrder = rhs.fIVOrder;
+  fIVFGScattering = rhs.fIVFGScattering;
+  fIVPhononMode = rhs.fIVPhononMode;
   fIVQuadField = rhs.fIVQuadField;
   fIVQuadRate = rhs.fIVQuadRate;
   fIVQuadExponent = rhs.fIVQuadExponent;
@@ -225,12 +236,12 @@ void G4LatticeLogical::SetCrystal(G4CMPCrystalGroup::Bravais group, G4double a,
 				  G4double b, G4double c, G4double alpha,
 				  G4double beta, G4double gamma) {
   fCrystal.Set(group, alpha, beta, gamma);	// Defines unit cell axes
+  fCrystal.SetUnitCell(a,b,c);    // Define unit cell lattice parameters
 
   fBasis[0] = a*fCrystal.axis[0];	// Basis vectors include spacing
   fBasis[1] = b*fCrystal.axis[1];
   fBasis[2] = c*fCrystal.axis[2];
 }
-
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -256,14 +267,23 @@ void G4LatticeLogical::Initialize(const G4String& newName) {
   FillMaps();
 
   // Compute charge scattering lengths from theoretical parameters
-  if (fL0_e <= 0.) fL0_e = ComputeL0(fElectronMass, fAcDeform_e);
+  if (fL0_e <= 0.) fL0_e = ComputeL0(fElectronMDOS, fAcDeform_e);
   if (fL0_h <= 0.) fL0_h = ComputeL0(fHoleMass, fAcDeform_h);
+
+  // Compute average speed of sound
+  ComputeAverageSoundSpeed();
+
+  // Compute Luke Scattering rate scale
+  ComputeLukeScatteringRateScale_e();
 
   // Check for completeness of charge transport parameters
   CheckLatticeChargeParameters();
 
   // Check for completeness of superconducting parameters
   CheckLatticeForSCCompleteness();
+
+  // Check if IV parameters have the same length
+  CheckIVConsistency();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
@@ -456,6 +476,31 @@ G4LatticeLogical::FindLookupBins(const G4ThreeVector& k,
 
 // Convert electron momentum to valley velocity, wavevector, and HV vector
 
+// Map functions must remain mutually consistent:
+// e.g. k -> E(k) -> v -> P -> k should recover
+// physically equivalent quantities at each step.
+//
+// This consistency requires deriving all quantities
+// directly from the full dispersion relation E(k):
+//
+//   parabolic / relativist :
+//   E(k*) = sqrt(ħ²k*² + m²c⁴) - mc²
+//   k* = sqrt(m/M] Tᵢ k
+//   v = (1/ħ) ∇ₖE(k*)
+//   P = γmc v
+//   PQ = ħk
+//   F = dP/dt
+//
+//   Non parabolic / non-relativist :
+//   E(k*) = (-1 + sqrt(1 - 4αK)) / (2α)
+//   K = ħ²k*² / (2mc)
+//   k* = sqrt(m/M] Tᵢ k
+//   v = (1/ħ) ∇ₖE(k*)
+//   P = mc v
+//     = (mc/ħ) ∇ₖE(k*)
+//   PQ = ħk
+//   F = dP/dt
+
 G4ThreeVector 
 G4LatticeLogical::MapPtoV_el(G4int ivalley, const G4ThreeVector& p_e) const {
 #ifdef G4CMP_DEBUG
@@ -463,7 +508,13 @@ G4LatticeLogical::MapPtoV_el(G4int ivalley, const G4ThreeVector& p_e) const {
     G4cout << "G4LatticeLogical::MapPtoV_el " << ivalley << " " << p_e << G4endl;
 #endif
 
-  return p_e*c_light/(MapPtoEkin(ivalley,p_e) + GetElectronMass()*c_squared);
+  // see comment at the beginning of Map functions section for
+  // the difference between parabolic and non parabolic case
+  if (fAlpha > 0) {
+    return p_e / (GetElectronMass() * c_light);
+  } else {
+    return p_e*c_light/(MapPtoEkin(ivalley, p_e) + GetElectronMass()*c_squared);
+   }
 }
 
 G4ThreeVector 
@@ -478,14 +529,18 @@ G4LatticeLogical::MapV_elToP(G4int ivalley, const G4ThreeVector& v_e) const {
   G4double bandV = (fMassTensor.xx()*tempvec().x()*tempvec().x() +
   fMassTensor.yy()*tempvec().y()*tempvec().y() +
   fMassTensor.zz()*tempvec().z()*tempvec().z());
-  G4double gamma = 1/sqrt(1-bandV/(GetElectronMass()*c_squared));
+
+  // see comment at the beginning of Map functions section for
+  // the difference between parabolic and non parabolic case
+  G4double gamma = (fAlpha > 0) ? 1 : 1/sqrt(1-bandV/(GetElectronMass()*c_squared));
 
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) {
     G4cout << " <v|M|v> " << bandV << G4endl << " gamma " << gamma
-	   << G4endl << " returning " << gamma*electron_mass_c2*v_e/c_light << G4endl;
+	   << G4endl << " returning " << gamma*GetElectronMass()*c_light*v_e << G4endl;
   }
 #endif
+
   return gamma*GetElectronMass()*c_light*v_e;
 }
 
@@ -500,12 +555,14 @@ G4LatticeLogical::MapPToP_Q(G4int ivalley, const G4ThreeVector& P) const {
   const G4RotationMatrix& vToN = GetValley(ivalley);
   const G4RotationMatrix& nToV = GetValleyInv(ivalley);
 
+  G4double nonParE = GetNonParabolicity(MapPtoEkin(ivalley,P));
+    
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) 
-    G4cout << " P_Q " << nToV*(GetMassTensor()*(vToN*P*c_squared/electron_mass_c2)) << G4endl;
+    G4cout << " P_Q " << nToV*(GetMassTensor()*(vToN*P*nonParE/GetElectronMass())) << G4endl;
 #endif
 
-  return nToV*(GetMassTensor()*(vToN*P/GetElectronMass()));
+  return nToV*(GetMassTensor()*(vToN*P*nonParE/GetElectronMass()));
 }
 
 G4ThreeVector 
@@ -518,12 +575,22 @@ G4LatticeLogical::MapP_QToP(G4int ivalley, const G4ThreeVector& P_Q) const {
   const G4RotationMatrix& vToN = GetValley(ivalley);
   const G4RotationMatrix& nToV = GetValleyInv(ivalley);
 
+  tempvec2() = P_Q;
+  tempvec2().transform(GetValley(ivalley));
+  tempvec2() /= c_light;
+
+  G4double bandP = (fMassInverse.xx()*tempvec2().x()*tempvec2().x() +
+    fMassInverse.yy()*tempvec2().y()*tempvec2().y() +
+    fMassInverse.zz()*tempvec2().z()*tempvec2().z());
+
+  G4double nonParE = sqrt(GetNonParabolicity(bandP));
+
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) 
-    G4cout << " P " << nToV*(GetMInvTensor()*(vToN*P_Q*electron_mass_c2/c_squared)) << G4endl;
+    G4cout << " P " << nToV*(GetMInvTensor()*(vToN*P_Q*GetElectronMass()/nonParE)) << G4endl;
 #endif
 
-  return nToV*(GetMInvTensor()*(vToN*P_Q*GetElectronMass()));
+  return nToV*(GetMInvTensor()*(vToN*P_Q*GetElectronMass()/nonParE));
 }
 
 G4ThreeVector
@@ -533,8 +600,8 @@ G4LatticeLogical::MapV_elToK(G4int ivalley, const G4ThreeVector &v_e) const {
     G4cout << "G4LatticeLogical::MapV_elToK " << ivalley << " " << v_e << G4endl;
 #endif
 
-  tempvec() = MapV_elToP(ivalley, v_e);
-  return MapPtoK(ivalley, tempvec());
+  G4ThreeVector p = MapV_elToP(ivalley, v_e);
+  return MapPtoK(ivalley, p);
 }
 
 G4ThreeVector 
@@ -560,7 +627,7 @@ G4LatticeLogical::MapKtoP(G4int ivalley, const G4ThreeVector& k) const {
   if (verboseLevel>1)
     G4cout << "G4LatticeLogical::MapKtoP " << ivalley << " " << k << G4endl;
 #endif
-  
+
     tempvec() = k;
     tempvec() *= hbarc;			// Convert wavevector to momentum
 
@@ -602,13 +669,25 @@ G4LatticeLogical::MapEkintoP(G4int iv, const G4ThreeVector& pdir, const G4double
     G4cout << "G4LatticeLogical::MapEkintoP " << iv << " " << pdir << " " << Ekin << G4endl;
 #endif
 
+  G4double PMag = 0;
+
   tempvec() = pdir;
   tempvec().transform(GetValley(iv));
   G4double bandP = (fMassTensor.xx()*tempvec().x()*tempvec().x() +
     fMassTensor.yy()*tempvec().y()*tempvec().y() +
     fMassTensor.zz()*tempvec().z()*tempvec().z());
-  G4double PMag = sqrt(GetElectronMass()*(Ekin*Ekin+2.*Ekin*GetElectronMass()*c_squared)/(bandP));
-  
+    
+  // see comment at the beginning of Map functions section for
+  // the difference between parabolic and non parabolic case
+  if (fAlpha > 0) {
+    G4double nonParE = GetNonParabolicity(Ekin);
+    PMag = sqrt((GetElectronMass()*GetElectronMass()/2/GetAlpha()*c_squared
+      *(1-1/nonParE/nonParE ) )/(bandP));
+  } else {
+    PMag = sqrt(GetElectronMass()
+      *(Ekin*Ekin+2.*Ekin*GetElectronMass()*c_squared)/bandP);
+   }
+
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) {
     G4cout << " <pdir|M|pdir> " << bandP << G4endl << " PMag " << PMag << G4endl 
@@ -628,24 +707,38 @@ G4LatticeLogical::MapPtoEkin(G4int iv, const G4ThreeVector& p) const {
 
   tempvec() = p;
   tempvec().transform(GetValley(iv));		// Rotate to valley frame
+
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) G4cout << " p (valley) " << tempvec() << G4endl;
 #endif
 
-  G4double bandP2 = ((tempvec().x()*tempvec().x()*fMassTensor.xx() +
-		      tempvec().y()*tempvec().y()*fMassTensor.yy() +
-		      tempvec().z()*tempvec().z()*fMassTensor.zz())
-		     / GetElectronMass());
-  G4double mc2 = GetElectronMass()*c_squared;
+  G4double bandP = tempvec().x()*tempvec().x()*fMassTensor.xx() +
+    tempvec().y()*tempvec().y()*fMassTensor.yy() +
+    tempvec().z()*tempvec().z()*fMassTensor.zz();
+    
+  G4double emc2 = GetElectronMass()*c_squared;
+  G4double esq = emc2*emc2;
+  G4double Kin = 0.;
 
+  // see comment at the beginning of Map functions section for 
+  // the difference between parabolic and non parabolic case
+  if (fAlpha > 0) {
+    G4double nonParE = bandP*2*fAlpha/esq*c_squared;
+    Kin = (sqrt(1/(1-nonParE)) - 1.) / (2*fAlpha);
+  } else {
+    Kin = sqrt(bandP/GetElectronMass() + esq) - emc2; 
+   }
+    
 #ifdef G4CMP_DEBUG
   if (verboseLevel>1) {
-    G4cout << " <P|M/m0|P> " << bandP2 << G4endl
-	   << " returning Ekin " << sqrt(bandP2 + mc2*mc2) - mc2 << G4endl;
+    G4cout << " <P|M/m0|P> " << bandP/GetElectronMass() << G4endl
+	   << G4endl << " returning Ekin "
+	   << Kin
+	   << G4endl;
   }
 #endif
 
-  return sqrt(bandP2 + mc2*mc2) - mc2;
+  return Kin;
 }
 
 G4double
@@ -671,6 +764,17 @@ G4LatticeLogical::GetElectronEffectiveMass(G4int iv,
   G4double Ekin = MapPtoEkin(iv, p);
   // return p.mag2()/(2*c_squared*Ekin);		// Non-relativistic
   return (p.mag2()-Ekin*Ekin)/(2.*Ekin*c_squared);	// Relativistic
+}
+
+// Get non-parabolic term sqrt(1+2*alpha*Ekin)
+G4double G4LatticeLogical::GetNonParabolicity(const G4double Kin) const {
+#ifdef G4CMP_DEBUG
+  if (verboseLevel > 1) 
+    G4cout << "G4LatticeLogical::GetNonParabolicity " << Kin/eV << " eV"
+      << " returns " << (1+2*fAlpha*Kin)/eV << " eV" << G4endl;
+#endif
+
+  return 1+2*fAlpha*Kin;
 }
 
 // Compute vector in spherical frame from the ellipsoidal fame
@@ -780,7 +884,7 @@ void G4LatticeLogical::SetMassTensor(const G4RotationMatrix& etens) {
 void G4LatticeLogical::FillMassInfo() {
   // Effective mass for conductivity calculations
   fElectronMass = 3. / ( 1./fMassTensor.xx() + 1./fMassTensor.yy()
-			 + 1./fMassTensor.zz() );  
+			 + 1./fMassTensor.zz() );
 
   // Density of states effective mass, used for intervalley scattering
   fElectronMDOS = cbrt(fMassTensor.xx()*fMassTensor.yy()*fMassTensor.zz());
@@ -882,6 +986,114 @@ void G4LatticeLogical::AddValley(const G4RotationMatrix& valley) {
   fValleyAxis.push_back(fValleyInv.back()*G4ThreeVector(1.,0.,0.));
 }
 
+void G4LatticeLogical::ConverteVcmToeV(const std::vector<G4double>& ivrateorder) {
+
+std::vector<G4double> ivdeformtest = GetIVDeform();
+
+for (size_t i = 0; i < ivrateorder.size(); i++) {
+  if (ivrateorder[i] == 1) {
+    ivdeformtest[i]=ivdeformtest[i]*fCrystal.unitCell.x();
+  }
+}
+SetIVDeform(ivdeformtest);
+
+}
+
+// Check if IV parameters are the same size
+
+void G4LatticeLogical::CheckIVConsistency() {
+
+  // Without valleys, assume a direct gap semiconductor with Gamma 'valley'
+  if (fValley.size() < 1U) {
+    G4ExceptionDescription msg;
+    msg << "Lattice " << fName << " has no valley definitions.\n"
+        << " Assuming direct gap semiconductor with Gamma valley.";
+    G4Exception("G4LatticeLogical", "Lattice012", JustWarning, msg);
+    AddValley(G4ThreeVector(0,0,0));
+  }
+
+  // No IV scattering possible with a single valley
+  if (fValley.size() < 2U) return;
+
+  // Multiple valleys ought to have IV scattering, but may not
+  if (fIVModel.empty()) {
+    G4ExceptionDescription msg; msg << "Lattice " << fName
+    << " has no preset intervalley scattering model.";
+    G4Exception("G4LatticeLogical", "Lattice013", JustWarning, msg);
+  }
+
+  // Linear model: warn only if partially configured
+  const int nLinear =
+    (fIVLinRate0 != 0.) + (fIVLinRate1 != 0.) + (fIVLinExponent != 0.);
+  if (nLinear > 0 && nLinear < 3) {
+    G4ExceptionDescription msg; msg << "Lattice " << fName
+    << " has incomplete intervalley scattering (Linear) parameters.";
+    G4Exception("G4LatticeLogical", "Lattice014", FatalException, msg);
+  }
+
+  // Quadratic model: warn only if partially configured
+  const int nQuad =
+    (fIVQuadRate != 0.) + (fIVQuadField != 0.) + (fIVQuadExponent != 0.);
+  if (nQuad > 0 && nQuad < 3) {
+    G4ExceptionDescription msg; msg << "Lattice " << fName
+    << " has incomplete intervalley scattering (Quadratic) parameters.";
+    G4Exception("G4LatticeLogical", "Lattice015", FatalException, msg);
+  }
+
+  // Matrix model: warn only if partially configured
+  const int nMatrix =
+    (!fIVPhononMode.empty()) + (!fIVOrder.empty()) + (!fIVEnergy.empty())
+    + (!fIVNValleys.empty()) + (!fIVDeform.empty()) + (!fIVFGScattering.empty());
+  if (nMatrix > 0 && nMatrix < 6) {
+    G4ExceptionDescription msg; msg << "Lattice " << fName
+    << " has incomplete intervalley scattering (Matrix) parameters.";
+    G4Exception("G4LatticeLogical", "Lattice016", FatalException, msg);
+  } else if (nMatrix == 6) {
+
+    // All six parameters present : make sure they are the same size
+    const size_t n = fIVDeform.size();
+    if (fIVEnergy.size() != n || fIVOrder.size() != n ||
+      fIVNValleys.size() != n || fIVPhononMode.size() != n ||
+      fIVFGScattering.size() != n) {
+      G4ExceptionDescription msg;
+      msg << "Lattice " << fName
+      << " has IV parameter vectors (Matrix) with inconsistent sizes.";
+      G4Exception("G4LatticeLogical", "Lattice017", JustWarning, msg);
+    }
+
+    // Make sure IV process order is 0 or 1
+    if (std::any_of(fIVOrder.begin(), fIVOrder.end(),
+      [](int order) { return order != 0 && order != 1; })) {
+      G4ExceptionDescription msg; msg << "Lattice " << fName
+      << " has invalid IV order scattering (not 0 or 1).";
+      G4Exception("G4LatticeLogical", "Lattice018", JustWarning, msg);
+    }
+
+    // Make sure IV phonon modes are valid (TA, LA, TO or LO)
+    static const std::set<G4String> PhononValidModes = {"TA","LA","TO","LO"};
+    if (std::any_of(fIVPhononMode.begin(), fIVPhononMode.end(),
+      [&](const G4String& mode) {
+        return PhononValidModes.find(mode) == PhononValidModes.end();
+      })) {
+      G4ExceptionDescription msg; msg << "Lattice " << fName
+      << " has unknown IV scattering (Matrix) phonon channel.";
+      G4Exception("G4LatticeLogical", "Lattice019", JustWarning, msg);
+    }
+
+    // Make sure IV scattering types are valid (f or g)
+    static const std::set<G4String> IVFGmode = {"f", "g"};
+    if (std::any_of(fIVFGScattering.begin(), fIVFGScattering.end(),
+      [&](const G4String& mode) {
+        return IVFGmode.find(mode) == IVFGmode.end();
+      })) {
+      G4ExceptionDescription msg; msg << "Lattice " << fName
+      << " has unknown (f or g) IV scattering type.";
+      G4Exception("G4LatticeLogical", "Lattice020", JustWarning, msg);
+    }
+  }
+}
+
+
 // Transform for drifting-electron valleys in momentum space
 
 const G4RotationMatrix& G4LatticeLogical::GetValley(G4int iv) const {
@@ -941,7 +1153,30 @@ G4double G4LatticeLogical::ComputeL0(G4double mass, G4double acDeform) const {
 
   // If acDeform was not set, return zero scattering length
   return (acDeform > 0. ? 0.5*pi*hbar4*fDensity/(mass3*ac2) : 0.);
+
 }
+
+// Compute average speed of sound based on phonon DOS
+
+void G4LatticeLogical::ComputeAverageSoundSpeed() {
+  fVSoundAverage = fLDOS*fVSound + (fSTDOS+fFTDOS)*fVTrans;
+}
+
+// Compute Luke Scattering rate scale
+
+void G4LatticeLogical::ComputeLukeScatteringRateScale_e() {
+
+  // Merging the physical parameters in front of the rate expression 
+  // for electrons in LukeScatteringRate into one constant so we 
+  // reduce the number of multiplication/division
+
+  G4double acDef2 = fAcDeform_e*fAcDeform_e;
+  G4double hbar2_12pi = 12*pi*hbar_Planck*hbar_Planck;
+  G4double mscale = fElectronMDOS*fElectronMDOS/fElectronMass;
+
+  fLukeRateScale_e = acDef2*mscale/(hbar2_12pi*fDensity*fVSoundAverage);
+}
+
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo....
 
@@ -983,6 +1218,7 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
      << "\nfanoFactor " << fFanoFactor
      << "\nvsound " << fVSound/(m/s) << " m/s"
      << "\nvtrans " << fVTrans/(m/s) << " m/s"
+     << "\n# vsoundAverage " << fVSoundAverage/(m/s) << " m/s"
      << "\nl0_e " << fL0_e/um << " um"
      << "\nl0_h " << fL0_h/um << " um"
      << std::endl;
@@ -1017,6 +1253,8 @@ void G4LatticeLogical::Dump(std::ostream& os) const {
      << "\nacDeform_h " << fAcDeform_h/eV << " eV"
      << "\nivDeform "; DumpList(os, fIVDeform, "eV/cm");
   os << "\nivEnergy "; DumpList(os, fIVEnergy, "eV");
+  os << "\nivNValleys "; DumpList(os, fIVNValleys, "no units");
+  os << "\nivOrder "; DumpList(os, fIVOrder, "no units");
   os << std::endl;
 
   os << "# Quadratic intervalley scattering parameters"
@@ -1115,8 +1353,10 @@ void G4LatticeLogical::DumpList(std::ostream& os,
 				const std::vector<G4double>& vlist,
 				const G4String& unit) const {
   if (vlist.empty()) return;		// Avoid unnecessary work
-
-  G4double uval = G4UnitDefinition::GetValueOf(unit);
+    
+  G4double uval;
+  if (unit=="no units") {uval=1.;}
+  else uval = G4UnitDefinition::GetValueOf(unit);
   for (size_t i=0; i<vlist.size(); i++) {
     os << vlist[i]/uval << " ";
   }
@@ -1175,7 +1415,6 @@ void G4LatticeLogical::CheckLatticeChargeParameters() {
   }
 
   // Without valleys, assume a direct gap semiconductor with Gamma 'valley'
-  // TODO: Move to CheckIVConsistency() under G4CMP-404
   if (fValley.size() < 1U) {
     if (hasCharge) {		// Don't bother with message for phonon-only
       G4ExceptionDescription msg;
@@ -1188,10 +1427,9 @@ void G4LatticeLogical::CheckLatticeChargeParameters() {
   }
 
   // Multiple valleys ought to have IV scattering, but may not
-  // TODO: Move to CheckIVConsistency() under G4CMP-404
   if (hasCharge && (fValley.size() > 1U && fIVModel.empty())) {
     G4ExceptionDescription msg;
-    msg << "Lattice " << fName << "has no intervalley scattering model.";
+    msg << "Lattice " << fName << " has no intervalley scattering model.";
     G4Exception("G4LatticeLogical", "Lattice013", JustWarning, msg);
   }
 }

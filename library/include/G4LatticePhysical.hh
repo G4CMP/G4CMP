@@ -36,6 +36,7 @@
 // 20210919  M. Kelsey -- Allow SetVerboseLevel() from const instances.
 // 20220921  G4CMP-319 -- Add utilities for thermal (Maxwellian) distributions
 //		Also, add long missing accessors for Miller orientation
+// 20250423  E. Michaud -- Add IV scattering parameters.
 // 20250905  G4CMP-500 -- Removing non-fundamental superconductor parameters
 //              from logical lattice and making them physical lattice members
 
@@ -161,8 +162,10 @@ public:
   G4double GetFanoFactor() const      { return fLattice->GetFanoFactor(); }
   G4double GetSoundSpeed() const      { return fLattice->GetSoundSpeed(); }
   G4double GetTransverseSoundSpeed() const { return fLattice->GetTransverseSoundSpeed(); }
+  G4double GetAverageSoundSpeed() const { return fLattice->GetAverageSoundSpeed(); }
   G4double GetElectronScatter() const { return fLattice->GetElectronScatter(); }
   G4double GetHoleScatter() const     { return fLattice->GetHoleScatter(); }
+  G4double GetElectronLukeRateScale() const { return fLattice->GetElectronLukeRateScale(); }
 
   // Superconducting properties
   G4double GetSCDelta0() const { return fSCDelta0; }
@@ -209,6 +212,7 @@ public:
   G4double GetIVLinExponent() const { return fLattice->GetIVLinExponent(); }
 
   G4double GetAlpha() const          { return fLattice->GetAlpha(); }
+  G4double GetNonParabolicity(G4double Kin) const { return fLattice->GetNonParabolicity(Kin); }
   G4double GetElectronAcousticDeform() const { return fLattice->GetElectronAcousticDeform(); }
   G4double GetHoleAcousticDeform() const { return fLattice->GetHoleAcousticDeform(); }
 
@@ -216,9 +220,17 @@ public:
   G4int    GetNIVDeform() const { return fLattice->GetNIVDeform(); }
   G4double GetIVDeform(G4int i) const { return fLattice->GetIVDeform(i); }
   G4double GetIVEnergy(G4int i) const { return fLattice->GetIVEnergy(i); }
+  G4double GetIVValley(G4int i) const { return fLattice->GetIVValley(i); }
+  G4double GetIVOrder(G4int i) const { return fLattice->GetIVOrder(i); }
+  G4String GetIVFGScattering(G4int i) const { return fLattice->GetIVFGScattering(i); }
+  G4String GetIVPhononMode(G4int i) const { return fLattice->GetIVPhononMode(i); }
   const std::vector<G4double>& GetIVDeform() const { return fLattice->GetIVDeform(); }
   const std::vector<G4double>& GetIVEnergy() const { return fLattice->GetIVEnergy(); }
-
+  const std::vector<G4double>& GetIVValley() const { return fLattice->GetIVValley(); }
+  const std::vector<G4double>& GetIVOrder() const { return fLattice->GetIVOrder(); }
+  const std::vector<G4String>& GetIVFGScattering() const { return fLattice->GetIVFGScattering(); }
+  const std::vector<G4String>& GetIVPhononMode() const { return fLattice->GetIVPhononMode(); }
+    
   // Dump logical lattice, with additional info about physical
   void Dump(std::ostream& os) const;
   

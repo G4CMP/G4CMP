@@ -42,11 +42,14 @@
 //		(p_Q) and expectation value of momentum (p).
 // 20231017  E. Michaud -- Add 'AddValley(const G4ThreeVector&)' 
 // 20240510  E. Michhaud -- Add function to compute L0 from other parameters
+// 20250423  E. Michaud -- Add IV scattering parameters.
 // 20250904  R. Linehan -- Linked Tcrit to Delta0 for superconductors
 // 20250905  G4CMP-500  -- Removed non-fundamental superconductor params from
 //              lattice info
+// 20260205  G4CMP-495  -- Added non-parabolicity function NonParE.
 // 20260617  G4CMP-633 -- Cross-check that sufficient charge parameters are set
 // 20260618  G4CMP-637 -- Move calculation of L0 from acDeform out of Manager.
+// 20260629  G4CMP-638 -- Update CheckIVConsistency() : missing or invalid parameters.
 
 #ifndef G4LatticeLogical_h
 #define G4LatticeLogical_h
@@ -193,9 +196,12 @@ public:
   void SetFanoFactor(G4double f) { fFanoFactor = f; }
   void SetSoundSpeed(G4double v) { fVSound = v; }
   void SetTransverseSoundSpeed(G4double v) { fVTrans = v; }
+  void SetAverageSoundSpeed(G4double v) { fVSoundAverage = v; }
   void SetHoleScatter(G4double l0) { fL0_h = l0; }
   void SetHoleMass(G4double hmass) { fHoleMass = hmass; }
   void SetElectronScatter(G4double l0) { fL0_e = l0; }
+  // Combine physical constants into one factor for LukeScatteringRate
+  void SetElectronLukeRateScale(G4double v) { fLukeRateScale_e = v; } 
   void SetMassTensor(const G4RotationMatrix& etens);
   void SetMassTensor(G4double mXX, G4double mYY, G4double mZZ);
 
@@ -204,9 +210,13 @@ public:
   G4double GetFanoFactor() const                { return fFanoFactor; }
   G4double GetSoundSpeed() const                { return fVSound; }
   G4double GetTransverseSoundSpeed() const      { return fVTrans; }
+  G4double GetAverageSoundSpeed() const         { return fVSoundAverage; }
   G4double GetHoleScatter() const               { return fL0_h; }
   G4double GetHoleMass() const                  { return fHoleMass; }
   G4double GetElectronScatter() const           { return fL0_e; }
+  // Combine physical constants into one factor for LukeScatteringRate
+  G4double GetElectronLukeRateScale() const     { return fLukeRateScale_e; }
+
   G4double GetElectronMass() const 		{ return fElectronMass; }
   G4double GetElectronDOSMass() const 		{ return fElectronMDOS; }
   const G4RotationMatrix& GetMassTensor() const { return fMassTensor; }
@@ -216,7 +226,7 @@ public:
 
   // Compute "effective mass" for electron to preserve E/p relationship
   G4double GetElectronEffectiveMass(G4int iv, const G4ThreeVector& p) const;
-    
+
   G4ThreeVector RotateToValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector RotateFromValley(G4int iv, const G4ThreeVector& v) const;
   G4ThreeVector EllipsoidalToSphericalTranformation(G4int iv, const G4ThreeVector& v) const;
@@ -234,6 +244,9 @@ public:
   const G4RotationMatrix& GetValley(G4int iv) const;
   const G4RotationMatrix& GetValleyInv(G4int iv) const;
   const G4ThreeVector& GetValleyAxis(G4int iv) const;
+    
+  // Convert eV/cm to eV for 1st order IV deformation potentials
+  void ConverteVcmToeV(const std::vector<G4double>& ivrateorder);
 
   // Print out Euler angles of requested valley
   void DumpValley(std::ostream& os, G4int iv) const;
@@ -264,6 +277,11 @@ public:
   void SetHoleAcousticDeform(G4double v) { fAcDeform_h = v; }
   void SetIVDeform(const std::vector<G4double>& vlist) { fIVDeform = vlist; }
   void SetIVEnergy(const std::vector<G4double>& vlist) { fIVEnergy = vlist; }
+  void SetIVNValleys(const std::vector<G4double>& vlist) { fIVNValleys = vlist; }
+  void SetIVOrder(const std::vector<G4double>& vlist) { fIVOrder = vlist; }
+  void SetIVFGScattering(const std::vector<G4String>& vlist) { fIVFGScattering = vlist; }
+  void SetIVPhononMode(const std::vector<G4String>& vlist) { fIVPhononMode = vlist; }
+  void CheckIVConsistency() ;      // check for missing or invalid IV parameters
 
   //Set functions for superconductor properties
   void SetSCTau0qp(G4double v)              { fSC_Tau0_qp = v; }
@@ -280,16 +298,40 @@ public:
   G4double GetIVLinExponent() const  { return fIVLinExponent; }
 
   G4double GetAlpha() const	     { return fAlpha; }
+  G4double GetNonParabolicity(const G4double Kin) const ;
   G4double GetElectronAcousticDeform() const { return fAcDeform_e; }
   G4double GetHoleAcousticDeform() const { return fAcDeform_h; }
   G4int    GetNIVDeform() const { return (G4int)fIVDeform.size(); }
   const std::vector<G4double>& GetIVDeform() const { return fIVDeform; }
   const std::vector<G4double>& GetIVEnergy() const { return fIVEnergy; }
+  const std::vector<G4double>& GetIVValley() const { return fIVNValleys; }
+  const std::vector<G4double>& GetIVOrder() const { return fIVOrder; }
+  const std::vector<G4String>& GetIVFGScattering() const { return fIVFGScattering; }
+  const std::vector<G4String>& GetIVPhononMode() const { return fIVPhononMode; }
+  // IV deformation potential. Use 0 eV/cm (no IV process) if outside length of list
   G4double GetIVDeform(G4int i) const {
     return (i>=0 && i<GetNIVDeform()) ? fIVDeform[i] : 0.;
   }
+  // IV phonon energy. Use 0 eV (no phonon emission) if outside length of list
   G4double GetIVEnergy(G4int i) const {
     return (i>=0 && i<GetNIVDeform()) ? fIVEnergy[i] : 0.;
+  }
+  // # final valleys after IV scattering. Use 0 (no IV process) if outside length of list
+  G4double GetIVValley(G4int i) const {
+    return (i>=0 && i<GetNIVDeform()) ? fIVNValleys[i] : 0.;
+  }
+  // IV process order (0 or 1). Use 0 (lowest order) if outside length of list
+  G4double GetIVOrder(G4int i) const {
+    return (i>=0 && i<GetNIVDeform()) ? fIVOrder[i] : 0.;
+  }
+  // IV type of scattering (f or g). Use g (anti-valley, to keep
+  // same acceleration direction) if outside length of list
+  G4String GetIVFGScattering(G4int i) const {
+    return (i>=0 && i<GetNIVDeform()) ? fIVFGScattering[i] : G4String("g");
+  }
+  // IV phonon mode. Use TA (highest DOS) if outside length of list
+  G4String GetIVPhononMode(G4int i) const {
+    return (i>=0 && i<GetNIVDeform()) ? fIVPhononMode[i] : G4String("TA");
   }
 
 private:
@@ -316,13 +358,25 @@ private:
 
   // Internal check to make sure that we have all SC parameters
   void CheckLatticeForSCCompleteness() const;
-  
+
+  // Compute average speed of sound
+  void ComputeAverageSoundSpeed();
+
+  // Compute Luke Scattering rate scale
+  void ComputeLukeScatteringRateScale_e();
+
 private:
   // Create a thread-local buffer to use with MapAtoB() functions
   inline G4ThreeVector& tempvec() const {
     static G4ThreadLocal G4ThreeVector* v=0;
     if (!v) v = new G4ThreeVector;
     return *v;
+  }
+
+  inline G4ThreeVector& tempvec2() const {
+    static G4ThreadLocal G4ThreeVector* v2=0;
+    if (!v2) v2 = new G4ThreeVector;
+    return *v2;
   }
 
 private:
@@ -358,8 +412,11 @@ private:
   
   G4double fVSound;	// Speed of sound (longitudinal phonon)
   G4double fVTrans;	// Speed of sound (transverse phonon)
+  G4double fVSoundAverage;	// Speed of sound (average over phonon DOS)
   G4double fL0_e;	// Scattering length for electrons
   G4double fL0_h;	// Scattering length for holes
+  G4double fLukeRateScale_e; // Combine physical constants into one factor
+                             // for LukeScatteringRate
 
   const G4double mElectron;	 // Free electron mass (without G4's c^2)
   G4double fHoleMass;		 // Effective mass of +ve carrier
@@ -378,10 +435,14 @@ private:
   std::vector<G4ThreeVector> fValleyAxis;
 
   G4double fAlpha;			// Non-parabolicity of -ve potential
-  G4double fAcDeform_e;		 	// Deformation potential for electron-acoustic phonon
-  G4double fAcDeform_h;		 	// Deformation potential for hole-acoustic phonon
-  std::vector<G4double> fIVDeform;	// D0, D1 potentials for optical IV
-  std::vector<G4double> fIVEnergy;	// D0, D1 thresholds for optical IV
+  G4double fAcDeform_e;		 	// Electron deformation potential
+  G4double fAcDeform_h;		 	// Hole deformation potential
+  std::vector<G4double> fIVDeform;	// D0, D1 potentials for IV
+  std::vector<G4double> fIVEnergy;	// Phonons energy for IV
+  std::vector<G4double> fIVNValleys;	// # final valleys for IV
+  std::vector<G4double> fIVOrder;	// IV order process
+  std::vector<G4String> fIVFGScattering;	// IV f or g-type scattering
+  std::vector<G4String> fIVPhononMode;	// IV scattering phonon mode
 
   G4double fIVQuadField;	 // Edelweiss field scale for IV scattering
   G4double fIVQuadRate;		 // Edelweiss rate factor for IV scattering

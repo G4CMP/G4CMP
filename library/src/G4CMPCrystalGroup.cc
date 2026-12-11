@@ -12,6 +12,7 @@
 // 20240426  S. Zatschler -- Add explicit fallthrough statements to switch cases
 // 20241024  I. Hernandez -- Add an if statement to include a rhombohedral Crystal group
 // 20241024  I. Hernandez -- Fixing the function FillOrthorhombic()
+// 20250429  Add SetLatConst() to fill unit cell lattice parameters
 // 20251116  M. Kelsey -- Replace G4String.index() with string.find().
 // 20261010  G4CMP-675 (M. Kelsey) -- Hexagonal should not have Cij[4][5] filled
 
@@ -263,6 +264,13 @@ G4CMPCrystalGroup::Bravais G4CMPCrystalGroup::Group(const G4String& name) {
 }
 
 
+// Fill unit cell lattice parameters
+
+void G4CMPCrystalGroup::SetUnitCell(G4double a, G4double b, G4double c) {
+  unitCell = G4ThreeVector(a,b,c);
+}
+
+
 // Report if specified element of Cij is already non-zero
 
 void
@@ -272,4 +280,5 @@ G4CMPCrystalGroup::CheckDuplicate(G4double Cij[6][6], G4int i, G4int j) const {
 	   << " element C" << i+1 << j+1 << " already filled." << G4endl
 	   << "      Previous value will be overwritten." << G4endl;
   }
+
 }

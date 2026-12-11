@@ -41,10 +41,12 @@
 // 20230831  G4CMP-362: Add short names for IMPACT and Sarkis ionization models.
 // 20240506  G4CMP-371: Add flag to keep or discard below-minimum track energy.
 // 20241224  G4CMP-419: Add macro command to set LukeScattering debug file.
-// 20250212  G4CMP-457: Add macro command for Lindhard empirical ionization.
-// 20250325  G4CMP-463: Add parameter for phonon surface step size & limit.
+// 20250212  G4CMP-457: Add macro command for Lindhard empirical ionization model.
+// 20250325  G4CMP-463:  Add parameter for phonon surface step size & limit.
 // 20250502  G4CMP-358: Add macro command for maximum steps (stuck tracks).
+// 20250527  G4CMP-485: Change IVRate name to Matrix.
 // 20260429  G4CMP-598: Add macro command for minimum particle generation.
+// 20260606  G4CMP-578: Add macro command for primary phonon energy.
 // 20260606  G4CMP-578: Add macro command for pprimary phonon energy.
 // 20260903  G4CMP-517: Add macro command for recombination MFP scaling.
 
@@ -183,10 +185,10 @@ G4CMPConfigMessenger::G4CMPConfigMessenger(G4CMPConfigManager* mgr)
 
   ivRateModelCmd = CreateCommand<G4UIcmdWithAString>("IVRateModel",
            "Set the model for IV scattering rate.");
-  ivRateModelCmd->SetGuidance("IVRate	  : Scattering matrix calculation");
+  ivRateModelCmd->SetGuidance("Matrix	  : Scattering matrix calculation");
   ivRateModelCmd->SetGuidance("Linear	  : Gamma0 + Gamma * E^x");
   ivRateModelCmd->SetGuidance("Quadratic  : Gamma * sqrt[(E0^2 + E^2)^x]");
-  ivRateModelCmd->SetCandidates("IVRate Linear Quadratic");
+  ivRateModelCmd->SetCandidates("Matrix Linear Quadratic");
   ivRateModelCmd->SetDefaultValue("Quadratic");
 
   trapEMFPCmd = CreateCommand<G4UIcmdWithADoubleAndUnit>("eTrappingMFP",
