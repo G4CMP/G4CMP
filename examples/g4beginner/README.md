@@ -17,7 +17,7 @@ This tutorial is organized into four sections. The first, which is optional, giv
   <p></p>
 </section>
 
-One of the first challenges many new G4CMP users encounter is figuring out how to adapt an existing Geant4 application for use with G4CMP. To make that process concrete, we will first step through the adaptation of a Geant4 application included on the [G4CMP Confluence page](https://confluence.slac.stanford.edu/download/attachments/711111279/B1_working_Nature_device.zip?version=1&modificationDate=1781194879694&api=v2). You do not need to unzip this file unless you want to inspect the original application. 
+One of the first challenges many new G4CMP users encounter is figuring out how to adapt an existing Geant4 application for use with G4CMP. To make that process concrete, we will first step through the adaptation of a Geant4 application included on the [G4CMP Confluence page](https://slac.atlassian.net/wiki/x/UAk8BQ) (`B1_working_Nature_device.zip`). You do not need to unzip this file unless you want to inspect the original application. 
 
 As you read through the steps below, keep in mind that these changes—and several others—have already been made in the application contained in the base directory. You do not need to adapt the original example yourself unless you want the practice. If you would rather compile the code and move straight to the next part, scroll down to the section heading "Build the Tutorial Example" just before "Part 2".
 
