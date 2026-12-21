@@ -4,7 +4,7 @@ This example is a demonstration of several features and physics processes that a
 
 ## Preliminaries
 
-To run this example, you need to install ROOT, Geant4 (Geant4-v11.4.1), and G4CMP (a version at least as large as G4CMP-V10, but we recommend G4CMP-V10-03-00). Our recommended installation method can be found on the [RISQ 2026 Confluence Landing Page](https://confluence.slac.stanford.edu/spaces/G4CMP/pages/711111279/RISQ+2026+G4CMP+Workshop), which contains instructions on how to set up Apptainer, which will give you a standardized software environment compatible with this tutorial. However, we here repeat setup tips included in the last RISQ Tutorial example, for those who prefer to manually set up their environment.
+To run this example, you need to install ROOT, Geant4 (Geant4-v11.4.1), and G4CMP (a version at least as large as G4CMP-V10, but we recommend G4CMP-V10-03-00). Our recommended installation method can be found on the [RISQ 2026 Confluence Landing Page](https://slac.atlassian.net/wiki/x/UAk8BQ), which contains instructions on how to set up Apptainer, which will give you a standardized software environment compatible with this tutorial. However, we here repeat setup tips included in the last RISQ Tutorial example, for those who prefer to manually set up their environment.
 
 > [!CAUTION]
 > If you do not update your local G4CMP copy to _at least_ G4CMP-V10-00-00, you will be completely unable to run this example. Please pull and install the most recent version of `master`. You can technically run with Geant4-v10.7.0 or later, but your output will not perfectly match what we get in this tutorial.
