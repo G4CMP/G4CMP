@@ -1,6 +1,6 @@
 # Contributing to the G4CMP Package
 
-Last updated 17 December 2026
+Last updated 21 December 2026
 
 
 The "Geant4 Condensed Matter Physics" (G4CMP) package is open source (see
@@ -13,7 +13,7 @@ added to the Contributors list for G4CMP.
 
 ## Developer Consortium
 
-The [G4CMP Developers Consortium](
+The [G4CMP Consortium](
 https://slac.atlassian.net/wiki/spaces/G4CMP/overview)
 provides coordination and communication among G4CMP developers and users.
 Joining the Consortium also provides developer access to the G4CMP

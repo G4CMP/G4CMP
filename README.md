@@ -453,8 +453,8 @@ At runtime, the version string will be available through a call to
 
 ## Defining the Crystal Dynamics
 
-See also the [G4CMP Physics Section]
-(https://slac.atlassian.net/wiki/x/ewk8BQ) on Confluence.
+See also the [Crystals and Crystal Lattices]
+(https://slac.atlassian.net/wiki/x/MAo8BQ) page on Confluence.
 
 In a user's application, each active G4CMP material (e.g., germanium
 crystals or diamonds) must have a collection of dynamical parameters
