@@ -113,14 +113,14 @@ public:
 
 #//Constructors
                         //Copy constructor copies pointer but not contents.  Needed for return by value.
-                        QhullSet<T>(const QhullSet<T> &o) : QhullSetBase(o) {}
+                        QhullSet(const QhullSet<T> &o) : QhullSetBase(o) {}
                         //Conversion from setT* is not type-safe.  Implicit conversion for void* to T
-    explicit            QhullSet<T>(setT *set) : QhullSetBase(set) { QHULL_ASSERT(sizeof(T)==sizeof(void *)); }
-                       ~QhullSet<T>() {}
+    explicit            QhullSet(setT *set) : QhullSetBase(set) { QHULL_ASSERT(sizeof(T)==sizeof(void *)); }
+                       ~QhullSet() {}
 
 private:
                         //!Disable default constructor and copy assignment.  See QhullSetBase
-                        QhullSet<T>();
+                        QhullSet();
     QhullSet<T>        &operator=(const QhullSet<T> &);
 public:
 
@@ -196,8 +196,8 @@ private:
 
 public:
 #//Constructors
-                        QhullSetIterator<T>(const QhullSet<T> &s) : i(s.begin()), begin_i(i), end_i(s.end()) {}
-                        QhullSetIterator<T>(const QhullSetIterator<T> &o) : i(o.i), begin_i(o.begin_i), end_i(o.end_i) {}
+                        QhullSetIterator(const QhullSet<T> &s) : i(s.begin()), begin_i(i), end_i(s.end()) {}
+                        QhullSetIterator(const QhullSetIterator<T> &o) : i(o.i), begin_i(o.begin_i), end_i(o.end_i) {}
     QhullSetIterator<T> &operator=(const QhullSetIterator<T> &o) { i= o.i; begin_i= o.begin_i; end_i= o.end_i; return *this; }
 
 #//ReadOnly

@@ -1,6 +1,6 @@
 # Contributing to the G4CMP Package
 
-Last updated 25 September 2024, Michael Kelsey
+Last updated 21 December 2026
 
 
 The "Geant4 Condensed Matter Physics" (G4CMP) package is open source (see
@@ -13,8 +13,8 @@ added to the Contributors list for G4CMP.
 
 ## Developer Consortium
 
-The [G4CMP Developers
-Consortium](https://confluence.slac.stanford.edu/display/G4CMP/G4CMP+Developer%27s+Consortium)
+The [G4CMP Consortium](
+https://slac.atlassian.net/wiki/spaces/G4CMP/overview)
 provides coordination and communication among G4CMP developers and users.
 Joining the Consortium also provides developer access to the G4CMP
 repository to create feature branches, issues, and pull requests, as
@@ -27,13 +27,15 @@ Until recently, G4CMP has been used primarily (and almost exclusively) by the
 SuperCDMS Collaboration, members of which originally developed G4CMP.  As a
 result, we have been using an internal issue tracking system in JIRA for
 problems, requests, and development work.  We have made this tracking system
-public on the [SLAC JIRA server](https://jira.slac.stanford.edu/browse/G4CMP);
-G4CMP users may apply for a Crowd Account for access.
+accessible to G4CMP Consortium members on the [SLAC JIRA server](
+https://slac-int.atlassian.net/jira/software/c/projects/G4CMP/summary);
+G4CMP users may apply for a SLAC Account for access.
 
 
 ## Feature Tracking
 
-The [G4CMP JIRA project](https://jira.slac.stanford.edu/browse/G4CMP) is
+The [G4CMP JIRA project](
+https://slac-int.atlassian.net/jira/software/c/projects/G4CMP/summary) is
 used to track feature development as well as problem reporting.  Please
 create a JIRA ticket _before_ you begin developing a new feature; assign
 yourself to the ticket.  When you start work, please modify the ticket state
@@ -85,8 +87,7 @@ to directly modify files.
 
 Our style guide for code contributions is 
 located on this Confluence page: ["G4CMP Style Guide"](
-https://confluence.slac.stanford.edu/spaces/G4CMP/pages/567218502/G4CMP+Style+Guide)
-.
+https://slac.atlassian.net/wiki/x/oQk8BQ).
 
 
 ## ChangeHistory
@@ -94,8 +95,8 @@ https://confluence.slac.stanford.edu/spaces/G4CMP/pages/567218502/G4CMP+Style+Gu
 The [ChangeHistory](ChangeHistory) file is used to track new features, bug
 fixes, and other changes to repository.  It contains single-line dated
 entries for each feature branch, named using either the [JIRA
-ticket](https://jira.slac.stanford.edu/browse/G4CMP/) or the GitHub issue/PR
-number associated with the feature.  
+ticket](https://slac-int.atlassian.net/jira/software/c/projects/G4CMP/list)
+or the GitHub issue/PR number associated with the feature.
 
 The entries are presented in reverse order (the most recent changes are at
 the top of the file), and each **master**-branch release is identified with

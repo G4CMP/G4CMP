@@ -8,18 +8,19 @@ processes in Geant4.  Developed for the low-temperature community, the
 package support production and propagation of acoustic phonons and
 electron-hole pairs through solid crystals such as germanium.
 
-Website: https://confluence.slac.stanford.edu/spaces/G4CMP/overview
+Website: https://slac.atlassian.net/wiki/spaces/G4CMP/overview
 
-Papers:	https://doi.org/10.1016/j.nima.2023.168473
-	https://arxiv.org/abs/2302.05998
-	https://arxiv.org/abs/2408.04732
-	https://arxiv.org/abs/1403.4984
+Papers:
+* https://doi.org/10.1016/j.nima.2023.168473
+* https://arxiv.org/abs/2302.05998
+* https://arxiv.org/abs/2408.04732
+* https://arxiv.org/abs/1403.4984
 
 ## Software Licenses
 
 This product includes software developed by Members of the Geant4 
-Collaboration ( http://cern.ch/geant4 ). A copy of the Geant4 license is
-included at `G4CMP/Geant4_LICENSE.html`.
+Collaboration (https://geant4.web.cern.ch). A copy of the Geant4 license is
+included at `G4CMP/Geant4_LICENSE`.
 
 This product ships an unaltered copy of Qhull source code. This is so that
 we may compile and link the code in an unsupported way. The Qhull license
@@ -33,9 +34,9 @@ license can be found at `G4CMP/LICENSE`.
 
 G4CMP may be retrieved from the GitHub repository with the command
 ```
-	git clone https://github.com/kelseymh/G4CMP.git
+  git clone https://github.com/G4CMP/G4CMP.git
 ```
-(active developers should use `git@github.com:kelseymh/G4CMP.git` so they
+(active developers should use `git@github.com:G4CMP/G4CMP.git` so they
 have `git push` access).  This will provide the latest top-level release of
 the package.  All of the top-level "release" tags are of the form
 **g4cmp-V**_xx-yy-zz_, and are listed in the ChangeHistory file; users may
@@ -61,8 +62,8 @@ scripts found in the G4CMP installation directory (see below for build and
 installation procedures):
 
 ```
-	source g4cmp_env.csh		# For CSH/TCSH users
-	. g4cmp_env.sh			# For SH/BASH users
+  source g4cmp_env.csh  # For CSH/TCSH users
+  . g4cmp_env.sh        # For SH/BASH users
 ```
 
 This must be done before building or running executables.
@@ -239,7 +240,7 @@ configure or G4CMP environment as described above with `g4cmp_env.csh` or
 
 After configuring your environment, build the G4CMP library with the command
 ```
-	make library
+  make library
 ```
 
 The libraries (libg4cmp.so and libqhull.so) will be written to your
@@ -249,12 +250,12 @@ user code, and should be found automatically when linking an application.
 If you want debugging symbols included with the G4CMP library, you
 need to build with the G4DEBUG environment or Make variable set:
 ```
-	export G4DEBUG=1         # sh or bash
-	setenv G4DEBUG 1         # sh or bash
+  export G4DEBUG=1  # sh or bash
+  setenv G4DEBUG 1  # sh or bash
 ```
 or
 ```
-	make library G4DEBUG=1
+  make library G4DEBUG=1
 ```
 
 If you want to enable additional diagnostics in some processes, including
@@ -262,25 +263,25 @@ writing out statistics files, build with the G4CMP_DEBUG environment or Make
 variable set.  Note that this is not compatible with running multiple worker
 threads.
 ```
-	export G4CMP_DEBUG=1     # sh or bash
-	setenv G4CMP_DEBUG 1     # csh
+  export G4CMP_DEBUG=1  # sh or bash
+  setenv G4CMP_DEBUG 1  # csh
 ```
 or
 ```
-	make library G4CMP_DEBUG=1
+  make library G4CMP_DEBUG=1
 ```
 
 If you want to enable "sanitizing" options with the library, to look for
 memory leaks, thread collisions etc., you may set the options
 G4CMP_USE_SANITIZER and G4CMP_SANITIZER_TYPE (default is "thread"):
 ```
-	export G4CMP_USE_SANITIZER=1     # sh or bash
-	setenv G4CMP_USE_SANITIZER 1     # csh
-	make library
+  export G4CMP_USE_SANITIZER=1  # sh or bash
+  setenv G4CMP_USE_SANITIZER 1  # csh
+  make library
 ```
 or
 ```
-	make library G4CMP_USE_SANITIZER=1
+  make library G4CMP_USE_SANITIZER=1
 ```
 
 *NOTE*:  If your source directory was not cloned from GitHub (specifically,
@@ -293,13 +294,13 @@ will be ignored.
 
 Create a build directory outside of the source tree, such as
 ```
-    mkdir /path/to/G4CMP/../G4CMP-build
-    cd /path/to/G4CMP-build
+  mkdir /path/to/G4CMP/../G4CMP-build
+  cd /path/to/G4CMP-build
 ```
 We must tell CMake where GEANT4 is installed. If you want only the library
 to be built, use the following command
 ```
-    cmake -DGeant4_DIR=/path/to/Geant4/lib64/Geant4-${VERSION} ../G4CMP
+  cmake -DGeant4_DIR=/path/to/Geant4/lib64/Geant4-${VERSION} ../G4CMP
 ```
 By default, CMake will install a software package under /usr/local.  If you
 want to install to a local path, rather than system-wide, use the
@@ -329,17 +330,17 @@ below](#application-examples)) to the installation area, use the option
 `-DINSTALL_EXAMPLES=ON` (for all examples). Each example has been set up as
 a standalone "project" for CMake and can be configured via:
 ```
-    cmake -DGeant4_DIR=/path/to/Geant4/lib64/Geant4-${VERSION} -DINSTALL_EXAMPLES=ON ../G4CMP
+  cmake -DGeant4_DIR=/path/to/Geant4/lib64/Geant4-${VERSION} -DINSTALL_EXAMPLES=ON ../G4CMP
 ```
 
 Once you've configured the build with `cmake` and option flags, run the
 `make` command in the build directory
 ```
-    make
+  make
 ```
 and transfer the successfully build libraries to your installation area
 ```
-    make install
+  make install
 ```
 
 Once the install step is completed, the /path/to/install/share/G4CMP/
@@ -368,8 +369,8 @@ linking G4CMP into your applications:
 If you have a simple Makefile build system (GMake), the following two lines,
 or an appropriate variation on them, should be sufficient:
 ```
-    CXXFLAGS += -I$(G4CMPINCLUDE)
-    LDFLAGS += -L$(G4CMPLIB) -lG4cmp -lqhullcpp -lqhullstatic_p
+  CXXFLAGS += -I$(G4CMPINCLUDE)
+  LDFLAGS += -L$(G4CMPLIB) -lG4cmp -lqhullcpp -lqhullstatic_p
 ```
 
 These actions must occur _before_ the Geant4 libraries and include directory
@@ -378,8 +379,8 @@ are referenced (G4CMP includes modified versions of some toolkit code).
 If you are using CMake to build your application, it should be sufficient to
 add the following two actions, before referencing Geant4:
 ```
-    find_package(G4CMP REQUIRED)
-    include(${G4CMP_USE_FILE})
+  find_package(G4CMP REQUIRED)
+  include(${G4CMP_USE_FILE})
 ```
 
 ## Application Examples
@@ -415,11 +416,11 @@ If the G4CMP libraries are being built with Make, any of the three
 demonstration programs (phonon, charge) may be built as a normal GEANT4 user
 application directly from the package top-level directory.  Use the command
 ```
-	make examples
+  make examples
 ```
 to build them all, or
 ```
-	make [name]
+  make [name]
 ```
 
 to build just one (where [name] is the directory name of interest).  The
@@ -452,7 +453,8 @@ At runtime, the version string will be available through a call to
 
 ## Defining the Crystal Dynamics
 
-See also https://confluence.slac.stanford.edu/display/G4CMP/Adding+Materials+to+G4CMP
+See also the [Crystals and Crystal Lattices]
+(https://slac.atlassian.net/wiki/x/MAo8BQ) page on Confluence.
 
 In a user's application, each active G4CMP material (e.g., germanium
 crystals or diamonds) must have a collection of dynamical parameters
@@ -465,9 +467,8 @@ the environment variable used to search for these material configuration files,
 `$G4LATTICEDATA`, points to this directory by default. Additional paths can be 
 included in this search by appending them to the `$G4LATTICEDATA` variable:
 ```
-    export G4LATTICEDATA=${G4LATTICEDATA:+$G4LATTICEDATA:}/path/to/more/CrystalMaps    # sh or bash
-    setenv G4LATTICEDATA ${G4LATTICEDATA}:/path/to/more/CrystalMaps
-       # csh
+  export G4LATTICEDATA=${G4LATTICEDATA:+$G4LATTICEDATA:}/path/to/more/CrystalMaps  # sh or bash
+  setenv G4LATTICEDATA ${G4LATTICEDATA}:/path/to/more/CrystalMaps                  # csh
 ```
 
 Note that if a material configuration file is found in multiple locations, only 
@@ -506,7 +507,7 @@ Dimensional parameters MUST be specified with the value in each entry.  For
 keywords taking multiple values, a single unit may be specified after the
 group of values, e.g., 
 ```
-	triclinic 1. 2. 3. Ang 30. 50. 45. deg
+  triclinic 1. 2. 3. Ang 30. 50. 45. deg
 ```
 where "Ang" and "deg" are the appropriate length and angular dimensions.
 
@@ -648,7 +649,8 @@ to avoid excessive CPU from tracking unmeasurable phonons. Quasiparticles
 in a sensor may be subject to a baseline absorption efficiency 'absorberEff'
 and energy-dependent efficiency modification 'absorberEffSlope'.
 
-See also https://confluence.slac.stanford.edu/display/G4CMP/G4CMPKaplanQP+Algorithm
+See also [G4CMPKaplanQP Algorithm](https://slac.atlassian.net/wiki/x/ZQk8BQ)
+on Confluence.
 
 The `G4CMPKaplanQP` process also respects the global setting
 `kaplanKeepPhonons`.  If this is set true, then all internal phonons
@@ -672,7 +674,10 @@ individual sensor shapes are not implemented, this parameter may also
 include geometric coverage.
 
 ## Tracked Film Response (Experimental -- Temporary Documentation)
-Recently-added physics processes attempt to handle the dynamics of phonons and quasiparticles in thin films. The following set of physics is included:
+
+Recently-added physics processes attempt to handle the dynamics of
+phonons and quasiparticles in thin films. The following set of physics
+is included:
 * Phonon transmission through interfaces
 * Cooper-pair breaking by phonons: `G4CMPSCPairBreakingProcess.cc`
 * Phonon radiation by QPs: `G4CMPQPRadiatesPhononProcess.cc`
@@ -681,4 +686,5 @@ Recently-added physics processes attempt to handle the dynamics of phonons and q
 * QP Diffusion: `G4CMPQPDiffusion.cc`
 * Gap Engineering: `G4CMPQPBoundaryProcess.cc`
 
-More description, including parameters to use for these, can be found in the quasiparticle example.  
+More description, including parameters to use for these, can be found
+in the `quasiparticle` example.

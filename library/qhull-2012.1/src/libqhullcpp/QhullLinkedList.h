@@ -58,14 +58,14 @@ public:
     typedef value_type &reference;
 
 #//Constructors
-                        QhullLinkedList<T>(T b, T e) : begin_node(b), end_node(e) {}
+                        QhullLinkedList(T b, T e) : begin_node(b), end_node(e) {}
                         //Copy constructor copies pointer but not contents.  Needed for return by value and parameter passing.
-                        QhullLinkedList<T>(const QhullLinkedList<T> &o) : begin_node(o.begin_node), end_node(o.end_node) {}
-                       ~QhullLinkedList<T>() {}
+                        QhullLinkedList(const QhullLinkedList<T> &o) : begin_node(o.begin_node), end_node(o.end_node) {}
+                       ~QhullLinkedList() {}
 
 private:
                         //!disabled since a sentinel must be allocated as the private type
-                        QhullLinkedList<T>() {}
+                        QhullLinkedList() {}
                         //!disabled since qs= qs2 is ambiguous (pointer vs. contents)
     QhullLinkedList<T> &operator=(const QhullLinkedList<T>&) {}
 public:
