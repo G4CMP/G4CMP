@@ -6,6 +6,7 @@ Releases are tagged on the 'master' branch as "g4cmp-Vxx-yy-zz".
 Features and bug fixes are tagged on the 'develop' branch using the JIRA
 ticket identifier, "G4CMP-nnn", or using the GitHub pull request, "PR-nn".
 
+2026-12-21  g4cmp-V10-07-02  Minor fixes for C++22, documentation and links.
 2026-12-21  G4CMP-703 : Update Confluence and Jira links in READMEs.
 2026-12-21  G4CMP-702 : Remove obsolete config settings from Doxyfile.
 2026-12-21  G4CMP-701 : Address compiler warnings seen with C++20.
